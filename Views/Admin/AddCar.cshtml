@@ -1,0 +1,780 @@
+﻿@{
+    Layout = null;
+}
+@model DriveHub.Models.Car
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Car - DRIVEHUB Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Arial', sans-serif;
+                background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+                min-height: 100vh;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 260px;
+                height: 100vh;
+                background: #0f0f1a;
+                border-right: 1px solid #2c2c3e;
+                padding: 20px 0;
+                overflow-y: auto;
+                z-index: 100;
+            }
+
+            .sidebar-logo {
+                padding: 0 20px 20px 20px;
+                border-bottom: 1px solid #2c2c3e;
+                margin-bottom: 20px;
+            }
+
+                .sidebar-logo .logo-text {
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: white;
+                    letter-spacing: 2px;
+                }
+
+                .sidebar-logo .logo-tagline {
+                    font-size: 8px;
+                    color: #e74c3c;
+                    letter-spacing: 1px;
+                }
+
+            .sidebar-menu {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+                .sidebar-menu li {
+                    margin-bottom: 5px;
+                }
+
+                .sidebar-menu a {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 12px 20px;
+                    color: #aaa;
+                    text-decoration: none;
+                    transition: all 0.3s;
+                    border-left: 3px solid transparent;
+                }
+
+                    .sidebar-menu a:hover {
+                        background: rgba(231, 76, 60, 0.1);
+                        color: #e74c3c;
+                        border-left-color: #e74c3c;
+                    }
+
+                    .sidebar-menu a.active {
+                        background: rgba(231, 76, 60, 0.15);
+                        color: #e74c3c;
+                        border-left-color: #e74c3c;
+                    }
+
+                .sidebar-menu i {
+                    width: 24px;
+                    font-size: 18px;
+                }
+
+            .sidebar-divider {
+                height: 1px;
+                background: #2c2c3e;
+                margin: 15px 20px;
+            }
+
+            .main-content {
+                margin-left: 260px;
+                padding: 20px;
+                min-height: 100vh;
+            }
+
+            .top-bar {
+                background: #1a1a2e;
+                border-radius: 15px;
+                padding: 15px 25px;
+                margin-bottom: 25px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border: 1px solid #2c2c3e;
+            }
+
+                .top-bar h2 {
+                    color: white;
+                    margin: 0;
+                    font-size: 24px;
+                }
+
+            .btn-logout {
+                background-color: transparent;
+                border: 2px solid #e74c3c;
+                color: #e74c3c;
+                padding: 8px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+
+                .btn-logout:hover {
+                    background-color: #e74c3c;
+                    color: white;
+                }
+
+            .form-card {
+                background: #1a1a2e;
+                border-radius: 15px;
+                padding: 25px;
+                border: 1px solid #2c2c3e;
+            }
+
+            .form-control, .form-select {
+                background-color: #0f0f1a;
+                border: 1px solid #2c2c3e;
+                color: white;
+                padding: 10px;
+            }
+
+                .form-control:focus, .form-select:focus {
+                    border-color: #e74c3c;
+                    outline: none;
+                    box-shadow: 0 0 5px rgba(231, 76, 60, 0.3);
+                }
+
+            label {
+                color: white;
+                margin-bottom: 8px;
+                font-weight: 500;
+                display: block;
+            }
+
+            .btn-submit {
+                background-color: #e74c3c;
+                color: white;
+                padding: 10px 25px;
+                border-radius: 8px;
+                border: none;
+                font-weight: bold;
+            }
+
+                .btn-submit:hover {
+                    background-color: #c0392b;
+                }
+
+            .btn-cancel {
+                background-color: transparent;
+                border: 1px solid #2c2c3e;
+                color: #aaa;
+                padding: 10px 25px;
+                border-radius: 8px;
+                text-decoration: none;
+            }
+
+                .btn-cancel:hover {
+                    border-color: #e74c3c;
+                    color: #e74c3c;
+                }
+
+            .image-preview {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin-top: 10px;
+            }
+
+                .image-preview img {
+                    width: 100px;
+                    height: 80px;
+                    object-fit: cover;
+                    border-radius: 8px;
+                    border: 1px solid #2c2c3e;
+                }
+
+            @@media (max-width: 768px) {
+                .sidebar {
+                    transform: translateX(-100%);
+                    transition: transform 0.3s;
+                    z-index: 1000;
+                }
+
+                    .sidebar.open {
+                        transform: translateX(0);
+                    }
+
+                .main-content {
+                    margin-left: 0;
+                }
+
+                .menu-toggle {
+                    display: block;
+                    background: transparent;
+                    border: none;
+                    color: #e74c3c;
+                    font-size: 24px;
+                    margin-right: 15px;
+                    cursor: pointer;
+                }
+            }
+
+            @@media (min-width: 769px) {
+                .menu-toggle {
+                    display: none;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-text">DRIVEHUB</div>
+            <div class="logo-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/Admin/Dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="/Admin/ManageCars"><i class="fas fa-car"></i> Manage Cars</a></li>
+            <li><a href="/Admin/AddCar" class="active"><i class="fas fa-plus-circle"></i> Add New Car</a></li>
+            <li><div class="sidebar-divider"></div></li>
+            <li><a href="/Admin/ViewCustomers"><i class="fas fa-users"></i> Customers</a></li>
+            <li><a href="/Admin/ViewSales"><i class="fas fa-chart-line"></i> Sales</a></li>
+            <li><div class="sidebar-divider"></div></li>
+            <li><a href="/"><i class="fas fa-home"></i> Back to Site</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div style="display: flex; align-items: center;">
+                <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+                <h2><i class="fas fa-plus-circle"></i> Add New Car</h2>
+            </div>
+            <form action="/Account/Logout" method="post">
+                <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </form>
+        </div>
+
+        <div class="form-card">
+            <form method="post" enctype="multipart/form-data" id="addCarForm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label><i class="fas fa-car"></i> Make</label>
+                        <select name="Make" class="form-select" id="makeSelect" required>
+                            <option value="">Select Make</option>
+                            <option value="Toyota">Toyota</option>
+                            <option value="Honda">Honda</option>
+                            <option value="BMW">BMW</option>
+                            <option value="Mercedes">Mercedes</option>
+                            <option value="Audi">Audi</option>
+                            <option value="Nissan">Nissan</option>
+                            <option value="Mitsubishi">Mitsubishi</option>
+                            <option value="Subaru">Subaru</option>
+                            <option value="Mazda">Mazda</option>
+                            <option value="Hyundai">Hyundai</option>
+                            <option value="Kia">Kia</option>
+                            <option value="Volkswagen">Volkswagen</option>
+                            <option value="Ford">Ford</option>
+                            <option value="Chevrolet">Chevrolet</option>
+                            <option value="Lexus">Lexus</option>
+                            <option value="Jaguar">Jaguar</option>
+                            <option value="Land Rover">Land Rover</option>
+                            <option value="Porsche">Porsche</option>
+                            <option value="Volvo">Volvo</option>
+                            <option value="Ferrari">Ferrari</option>
+                            <option value="Lamborghini">Lamborghini</option>
+                            <option value="Tesla">Tesla</option>
+                            <option value="Jeep">Jeep</option>
+                            <option value="Suzuki">Suzuki</option>
+                            <option value="Isuzu">Isuzu</option>
+                            <option value="Peugeot">Peugeot</option>
+                            <option value="Renault">Renault</option>
+                            <option value="Citroen">Citroen</option>
+                            <option value="Mini">Mini</option>
+                            <option value="Genesis">Genesis</option>
+                            <option value="Alfa Romeo">Alfa Romeo</option>
+                            <option value="Maserati">Maserati</option>
+                            <option value="Bentley">Bentley</option>
+                            <option value="Rolls Royce">Rolls Royce</option>
+                            <option value="Aston Martin">Aston Martin</option>
+                            <option value="McLaren">McLaren</option>
+                            <option value="Bugatti">Bugatti</option>
+                            <option value="Polestar">Polestar</option>
+                            <option value="Rivian">Rivian</option>
+                            <option value="Lucid">Lucid</option>
+                            <option value="Fisker">Fisker</option>
+                            <option value="BYD">BYD</option>
+                            <option value="Geely">Geely</option>
+                            <option value="Great Wall">Great Wall</option>
+                            <option value="Chery">Chery</option>
+                            <option value="Proton">Proton</option>
+                            <option value="Perodua">Perodua</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label><i class="fas fa-car-side"></i> Model</label>
+                        <select name="Model" class="form-select" id="modelSelect" required>
+                            <option value="">Select Make First</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label><i class="fas fa-calendar"></i> Year of Manufacture</label>
+                        <select name="Year" class="form-select" required>
+                            <option value="">Select Year</option>
+                            @for (int year = DateTime.Now.Year; year >= 1990; year--)
+                            {
+                                <option value="@year">@year</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label><i class="fas fa-money-bill-wave"></i> Price (KES)</label>
+                        <input name="Price" type="number" class="form-control" placeholder="e.g., 3500000" required>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label><i class="fas fa-palette"></i> Color</label>
+                        <input name="Color" class="form-control" placeholder="e.g., Silver, Black, White">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label><i class="fas fa-cog"></i> Transmission</label>
+                        <select name="Transmission" class="form-select" required>
+                            <option value="">Select Transmission</option>
+                            <option value="Automatic">Automatic</option>
+                            <option value="Manual">Manual</option>
+                            <option value="CVT">CVT</option>
+                            <option value="Semi-Automatic">Semi-Automatic</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label><i class="fas fa-gas-pump"></i> Fuel Type</label>
+                        <select name="FuelType" class="form-select" required>
+                            <option value="">Select Fuel Type</option>
+                            <option value="Petrol">Petrol</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Electric">Electric</option>
+                            <option value="Hybrid">Hybrid</option>
+                            <option value="Plug-in Hybrid">Plug-in Hybrid</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Engine Size & Drivetrain Row -->
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label><i class="fas fa-microchip"></i> Engine Size</label>
+                        <select name="EngineSize" class="form-select">
+                            <option value="">Select Engine Size</option>
+                            <option value="660cc">660cc</option>
+                            <option value="800cc">800cc</option>
+                            <option value="1000cc">1000cc</option>
+                            <option value="1200cc">1200cc</option>
+                            <option value="1300cc">1300cc</option>
+                            <option value="1400cc">1400cc</option>
+                            <option value="1500cc">1500cc</option>
+                            <option value="1600cc">1600cc</option>
+                            <option value="1800cc">1800cc</option>
+                            <option value="2000cc">2000cc</option>
+                            <option value="2200cc">2200cc</option>
+                            <option value="2400cc">2400cc</option>
+                            <option value="2500cc">2500cc</option>
+                            <option value="2700cc">2700cc</option>
+                            <option value="3000cc">3000cc</option>
+                            <option value="3200cc">3200cc</option>
+                            <option value="3500cc">3500cc</option>
+                            <option value="4000cc">4000cc</option>
+                            <option value="5000cc">5000cc</option>
+                            <option value="5700cc">5700cc</option>
+                            <option value="6200cc">6200cc</option>
+                            <option value="1.0L">1.0L</option>
+                            <option value="1.2L">1.2L</option>
+                            <option value="1.3L">1.3L</option>
+                            <option value="1.4L">1.4L</option>
+                            <option value="1.5L">1.5L</option>
+                            <option value="1.6L">1.6L</option>
+                            <option value="1.8L">1.8L</option>
+                            <option value="2.0L">2.0L</option>
+                            <option value="2.2L">2.2L</option>
+                            <option value="2.4L">2.4L</option>
+                            <option value="2.5L">2.5L</option>
+                            <option value="2.7L">2.7L</option>
+                            <option value="3.0L">3.0L</option>
+                            <option value="3.2L">3.2L</option>
+                            <option value="3.5L">3.5L</option>
+                            <option value="4.0L">4.0L</option>
+                            <option value="5.0L">5.0L</option>
+                            <option value="5.7L">5.7L</option>
+                            <option value="6.2L">6.2L</option>
+                            <option value="Electric">Electric</option>
+                            <option value="Hybrid">Hybrid</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label><i class="fas fa-tire"></i> Drivetrain</label>
+                        <select name="Drivetrain" class="form-select">
+                            <option value="">Select Drivetrain</option>
+                            <option value="2WD">2WD (2-Wheel Drive)</option>
+                            <option value="4WD">4WD (4-Wheel Drive)</option>
+                            <option value="AWD">AWD (All-Wheel Drive)</option>
+                            <option value="RWD">RWD (Rear-Wheel Drive)</option>
+                            <option value="FWD">FWD (Front-Wheel Drive)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label><i class="fas fa-check-circle"></i> Condition</label>
+                        <select name="Condition" class="form-select">
+                            <option value="">Select Condition</option>
+                            <option value="Fresh Import">Fresh Import</option>
+                            <option value="Locally Used">Locally Used</option>
+                            <option value="Brand New">Brand New</option>
+                            <option value="Reconditioned">Reconditioned</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label><i class="fas fa-car"></i> Body Type</label>
+                        <select name="BodyType" class="form-select">
+                            <option value="">Select Body Type</option>
+                            <option value="Hatchback">Hatchback</option>
+                            <option value="Sedan">Sedan</option>
+                            <option value="SUV">SUV</option>
+                            <option value="Pickup">Pickup</option>
+                            <option value="Coupe">Coupe</option>
+                            <option value="Convertible">Convertible</option>
+                            <option value="Wagon">Wagon</option>
+                            <option value="Minivan">Minivan</option>
+                            <option value="Van">Van</option>
+                            <option value="Truck">Truck</option>
+                            <option value="Crossover">Crossover</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label><i class="fas fa-map-marker-alt"></i> Location</label>
+                        <select name="Location" class="form-select">
+                            <option value="">Select Location</option>
+                            <option value="Nairobi">Nairobi</option>
+                            <option value="Mombasa">Mombasa</option>
+                            <option value="Kisumu">Kisumu</option>
+                            <option value="Nakuru">Nakuru</option>
+                            <option value="Eldoret">Eldoret</option>
+                            <option value="Thika">Thika</option>
+                            <option value="Kiambu">Kiambu</option>
+                            <option value="Machakos">Machakos</option>
+                            <option value="Kajiado">Kajiado</option>
+                            <option value="Naivasha">Naivasha</option>
+                            <option value="Nyeri">Nyeri</option>
+                            <option value="Meru">Meru</option>
+                            <option value="Garissa">Garissa</option>
+                            <option value="Malindi">Malindi</option>
+                            <option value="Kitale">Kitale</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label><i class="fas fa-tachometer-alt"></i> Mileage (km)</label>
+                        <input name="Mileage" type="number" class="form-control" placeholder="e.g., 15000">
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label><i class="fas fa-images"></i> Car Images</label>
+                    <input type="file" name="carImages" class="form-control" multiple accept="image/*" id="imageInput">
+                    <small class="text-muted">Select multiple images</small>
+                    <div id="previewContainer" class="mt-3" style="display: flex; gap: 10px; flex-wrap: wrap;"></div>
+                </div>
+
+                <script>
+                                    document.getElementById('imageInput').addEventListener('change', function(e) {
+                                        const container = document.getElementById('previewContainer');
+                                        container.innerHTML = '';
+                                        const files = Array.from(e.target.files);
+
+                                        files.forEach(file => {
+                                            const reader = new FileReader();
+                                            reader.onload = function(event) {
+                                                const img = document.createElement('img');
+                                                img.src = event.target.result;
+                                                img.style.width = '100px';
+                                                img.style.height = '80px';
+                                                img.style.objectFit = 'cover';
+                                                img.style.borderRadius = '8px';
+                                                img.style.border = '2px solid #2c2c3e';
+                                                container.appendChild(img);
+                                            }
+                                            reader.readAsDataURL(file);
+                                        });
+                                    });
+                </script>
+
+                <!-- Features Section - Checkboxes -->
+                <div class="mb-3">
+                    <label class="form-label"><i class="fas fa-list-check"></i> Included Features</label>
+                    <small class="text-muted d-block mb-2">Select all features that this car has</small>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Driver Airbag" class="form-check-input" id="feature1">
+                                <label class="form-check-label" for="feature1">Driver Airbag</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Passenger Airbag" class="form-check-input" id="feature2">
+                                <label class="form-check-label" for="feature2">Passenger Airbag</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Side Airbags" class="form-check-input" id="feature3">
+                                <label class="form-check-label" for="feature3">Side Airbags</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="ABS Braking System" class="form-check-input" id="feature4">
+                                <label class="form-check-label" for="feature4">ABS Braking System</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Power Steering" class="form-check-input" id="feature5">
+                                <label class="form-check-label" for="feature5">Power Steering</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Power Windows" class="form-check-input" id="feature6">
+                                <label class="form-check-label" for="feature6">Power Windows</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="A/C" class="form-check-input" id="feature7">
+                                <label class="form-check-label" for="feature7">A/C</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Keyless Entry" class="form-check-input" id="feature8">
+                                <label class="form-check-label" for="feature8">Keyless Entry</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Push Start" class="form-check-input" id="feature9">
+                                <label class="form-check-label" for="feature9">Push Start</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Parking Sensors" class="form-check-input" id="feature10">
+                                <label class="form-check-label" for="feature10">Parking Sensors</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Rear Camera" class="form-check-input" id="feature11">
+                                <label class="form-check-label" for="feature11">Rear Camera</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Cruise Control" class="form-check-input" id="feature12">
+                                <label class="form-check-label" for="feature12">Cruise Control</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Bluetooth" class="form-check-input" id="feature13">
+                                <label class="form-check-label" for="feature13">Bluetooth</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Android Auto" class="form-check-input" id="feature14">
+                                <label class="form-check-label" for="feature14">Android Auto</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Apple CarPlay" class="form-check-input" id="feature15">
+                                <label class="form-check-label" for="feature15">Apple CarPlay</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="USB/AUX" class="form-check-input" id="feature16">
+                                <label class="form-check-label" for="feature16">USB/AUX</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Navigation System" class="form-check-input" id="feature17">
+                                <label class="form-check-label" for="feature17">Navigation System</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input type="checkbox" name="Features" value="Sunroof" class="form-check-input" id="feature18">
+                                <label class="form-check-label" for="feature18">Sunroof</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label><i class="fas fa-align-left"></i> Car Details / Description</label>
+                    <textarea name="Description" class="form-control" rows="6" placeholder="Enter detailed information about the car including:
+                    - Engine specifications
+                    - Features and amenities
+                    - Safety features
+                    - Service history
+                    - Any additional information..."></textarea>
+                    <small class="text-muted">Provide as much detail as possible to help customers make informed decisions.</small>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <a href="/Admin/ManageCars" class="btn-cancel"><i class="fas fa-arrow-left"></i> Cancel</a>
+                    <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Add Car</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+            // Mobile menu toggle
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function() { sidebar.classList.toggle('open'); });
+            }
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768) {
+                    if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                        sidebar.classList.remove('open');
+                    }
+                }
+            });
+
+            // Multiple Image Preview - Up to 20 images
+            const imageInput = document.getElementById('imageInput');
+            const imagePreview = document.getElementById('imagePreview');
+
+            if (imageInput) {
+                imageInput.addEventListener('change', function(e) {
+                    imagePreview.innerHTML = '';
+                    const files = Array.from(e.target.files);
+
+                    if (files.length > 20) {
+                        alert('Maximum 20 images allowed. You selected ' + files.length + ' images.');
+                        imageInput.value = '';
+                        return;
+                    }
+
+                    files.forEach((file, index) => {
+                        if (file) {
+                            const reader = new FileReader();
+                            reader.onload = function(event) {
+                                const div = document.createElement('div');
+                                div.style.position = 'relative';
+                                div.style.display = 'inline-block';
+                                div.style.margin = '5px';
+
+                                const img = document.createElement('img');
+                                img.src = event.target.result;
+                                img.style.width = '100px';
+                                img.style.height = '80px';
+                                img.style.objectFit = 'cover';
+                                img.style.borderRadius = '8px';
+                                img.style.border = '2px solid';
+                                img.style.borderColor = index === 0 ? '#2ecc71' : '#2c2c3e';
+
+                                const badge = document.createElement('span');
+                                badge.textContent = index === 0 ? 'MAIN' : `${index + 1}`;
+                                badge.style.position = 'absolute';
+                                badge.style.bottom = '5px';
+                                badge.style.left = '5px';
+                                badge.style.background = 'rgba(0,0,0,0.7)';
+                                badge.style.color = index === 0 ? '#2ecc71' : '#e74c3c';
+                                badge.style.padding = '2px 6px';
+                                badge.style.borderRadius = '4px';
+                                badge.style.fontSize = '10px';
+                                badge.style.fontWeight = 'bold';
+
+                                div.appendChild(img);
+                                div.appendChild(badge);
+                                imagePreview.appendChild(div);
+                            }
+                            reader.readAsDataURL(file);
+                        }
+                    });
+                });
+            }
+
+            // Dynamic models based on selected make
+            const modelsByMake = {
+                "Toyota": ["Camry", "Corolla", "RAV4", "Highlander", "Land Cruiser", "Hilux", "Fortuner", "Vitz", "Prius", "Yaris", "Supra", "GR86", "Avalon", "C-HR", "Sienna", "Tundra", "Tacoma", "4Runner", "Sequoia", "Mirai"],
+                "Honda": ["Accord", "Civic", "CR-V", "HR-V", "Pilot", "Fit", "Odyssey", "Ridgeline", "Passport", "Insight", "Clarity", "NSX"],
+                "BMW": ["X5", "X3", "X7", "3 Series", "5 Series", "7 Series", "M3", "M4", "M5", "X1", "X2", "X4", "X6", "Z4", "i4", "iX", "i7"],
+                "Mercedes": ["C-Class", "E-Class", "S-Class", "GLC", "GLE", "GLS", "G-Wagon", "A-Class", "CLA", "CLS", "EQS", "EQE", "EQB", "AMG GT"],
+                "Audi": ["A4", "A6", "A8", "Q5", "Q7", "Q3", "Q8", "e-tron", "RS7", "RS5", "RS3", "R8", "TT"],
+                "Nissan": ["Altima", "Maxima", "Sentra", "Versa", "Leaf", "Murano", "Pathfinder", "Rogue", "Frontier", "Titan", "GT-R", "370Z"],
+                "Mitsubishi": ["Outlander", "Pajero", "Lancer", "Mirage", "Eclipse Cross", "ASX", "Triton", "Delica"],
+                "Subaru": ["Outback", "Forester", "Crosstrek", "Impreza", "Legacy", "WRX", "Ascent", "BRZ"],
+                "Mazda": ["CX-5", "CX-9", "CX-30", "CX-50", "Mazda3", "Mazda6", "MX-5 Miata", "RX-8"],
+                "Hyundai": ["Sonata", "Elantra", "Tucson", "Santa Fe", "Palisade", "Kona", "Venue", "Ioniq", "Ioniq 5", "Ioniq 6"],
+                "Kia": ["Sportage", "Sorento", "Telluride", "Soul", "Forte", "K5", "Stinger", "Carnival", "EV6", "EV9"],
+                "Volkswagen": ["Golf", "Jetta", "Passat", "Tiguan", "Atlas", "Taos", "ID.4", "Arteon", "Beetle"],
+                "Ford": ["Mustang", "F-150", "Ranger", "Explorer", "Escape", "Edge", "Expedition", "Bronco", "Maverick", "Focus"],
+                "Chevrolet": ["Silverado", "Camaro", "Malibu", "Equinox", "Traverse", "Tahoe", "Suburban", "Corvette", "Blazer", "Spark"],
+                "Lexus": ["RX", "NX", "ES", "LS", "LX", "GX", "UX", "IS", "RC", "LC", "LM"],
+                "Jaguar": ["F-Pace", "E-Pace", "I-Pace", "XF", "XE", "F-Type", "XJ"],
+                "Land Rover": ["Range Rover", "Range Rover Sport", "Range Rover Velar", "Discovery", "Discovery Sport", "Defender", "Evoque"],
+                "Porsche": ["911", "Cayenne", "Macan", "Panamera", "Taycan", "718 Cayman", "718 Boxster"],
+                "Volvo": ["XC90", "XC60", "XC40", "S90", "S60", "V90", "V60", "C40 Recharge"],
+                "Ferrari": ["488 GTB", "F8 Tributo", "SF90 Stradale", "Roma", "Portofino", "812 Superfast", "Monza SP1", "Daytona SP3"],
+                "Lamborghini": ["Huracan", "Aventador", "Urus", "Revuelto", "Sián", "Countach"],
+                "Tesla": ["Model S", "Model 3", "Model X", "Model Y", "Cybertruck", "Roadster"],
+                "Jeep": ["Wrangler", "Grand Cherokee", "Cherokee", "Compass", "Renegade", "Gladiator"],
+                "Suzuki": ["Swift", "Vitara", "Jimny", "Celerio", "Ignis", "Baleno", "Ertiga"],
+                "Isuzu": ["D-Max", "MU-X"],
+                "Peugeot": ["208", "308", "508", "2008", "3008", "5008", "Rifter", "Partner"],
+                "Renault": ["Clio", "Megane", "Captur", "Kadjar", "Koleos", "Zoe", "Twingo"],
+                "Citroen": ["C3", "C4", "C5 Aircross", "Berlingo", "Ami"],
+                "Mini": ["Cooper", "Cooper S", "Clubman", "Countryman", "Paceman"],
+                "Genesis": ["G70", "G80", "G90", "GV60", "GV70", "GV80"],
+                "Alfa Romeo": ["Giulia", "Stelvio", "Tonale"],
+                "Maserati": ["Ghibli", "Quattroporte", "Levante", "MC20", "Grecale"],
+                "Bentley": ["Continental GT", "Flying Spur", "Bentayga", "Mulsanne"],
+                "Rolls Royce": ["Phantom", "Ghost", "Wraith", "Dawn", "Cullinan", "Spectre"],
+                "Aston Martin": ["DB11", "DBS", "Vantage", "DBX", "Valhalla"],
+                "McLaren": ["720S", "765LT", "Artura", "GT", "Senna", "P1"],
+                "Bugatti": ["Chiron", "Veyron", "Divo", "Centodieci"],
+                "Polestar": ["Polestar 1", "Polestar 2", "Polestar 3", "Polestar 4"],
+                "Rivian": ["R1T", "R1S"],
+                "Lucid": ["Air", "Gravity"],
+                "Fisker": ["Ocean", "Pear"],
+                "BYD": ["Han", "Tang", "Atto 3", "Seal", "Dolphin"],
+                "Geely": ["Geometry C", "Coolray", "Azkarra", "Emgrand"],
+                "Great Wall": ["Haval H6", "Haval Jolion", "Ora Cat", "Tank 300"],
+                "Chery": ["Tiggo 4", "Tiggo 7", "Tiggo 8", "Omoda 5"],
+                "Proton": ["X70", "X50", "Saga", "Persona", "Iriz"],
+                "Perodua": ["Myvi", "Axia", "Bezza", "Ativa", "Alza"]
+            };
+
+            const makeSelect = document.getElementById('makeSelect');
+            const modelSelect = document.getElementById('modelSelect');
+
+            if (makeSelect) {
+                makeSelect.addEventListener('change', function() {
+                    const selectedMake = this.value;
+                    modelSelect.innerHTML = '<option value="">Select Model</option>';
+
+                    if (selectedMake && modelsByMake[selectedMake]) {
+                        modelsByMake[selectedMake].forEach(model => {
+                            const option = document.createElement('option');
+                            option.value = model;
+                            option.textContent = model;
+                            modelSelect.appendChild(option);
+                        });
+                    }
+                });
+            }
+    </script>
+</body>
+</html>

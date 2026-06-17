@@ -1,0 +1,175 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Access - DRIVEHUB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Arial', sans-serif;
+                background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .access-card {
+                background: #1a1a2e;
+                border-radius: 20px;
+                padding: 40px;
+                border: 1px solid #2c2c3e;
+                max-width: 400px;
+                width: 100%;
+                margin: 20px;
+            }
+
+            .logo {
+                text-align: center;
+                margin-bottom: 30px;
+            }
+
+                .logo .logo-text {
+                    font-size: 28px;
+                    font-weight: bold;
+                    color: white;
+                    letter-spacing: 2px;
+                }
+
+                .logo .logo-tagline {
+                    font-size: 9px;
+                    color: #e74c3c;
+                    letter-spacing: 2px;
+                }
+
+            h2 {
+                color: white;
+                text-align: center;
+                margin-bottom: 25px;
+                font-size: 22px;
+            }
+
+            .form-group {
+                margin-bottom: 25px;
+            }
+
+            label {
+                color: white;
+                margin-bottom: 8px;
+                display: block;
+                font-weight: 500;
+            }
+
+            .form-control {
+                background-color: #0f0f1a;
+                border: 1px solid #2c2c3e;
+                color: white;
+                padding: 12px 15px;
+                border-radius: 10px;
+                width: 100%;
+            }
+
+                .form-control:focus {
+                    border-color: #e74c3c;
+                    outline: none;
+                    box-shadow: 0 0 5px rgba(231, 76, 60, 0.3);
+                }
+
+            .btn-access {
+                background-color: #e74c3c;
+                color: white;
+                width: 100%;
+                padding: 12px;
+                border: none;
+                border-radius: 10px;
+                font-weight: bold;
+                font-size: 16px;
+                cursor: pointer;
+                transition: background 0.3s;
+                margin-top: 10px;
+            }
+
+                .btn-access:hover {
+                    background-color: #c0392b;
+                }
+
+            .error-message {
+                background-color: rgba(231, 76, 60, 0.2);
+                border: 1px solid #e74c3c;
+                color: #e74c3c;
+                padding: 10px;
+                border-radius: 8px;
+                margin-bottom: 20px;
+                text-align: center;
+            }
+
+            .back-home {
+                text-align: center;
+                margin-top: 20px;
+            }
+
+                .back-home a {
+                    color: #aaa;
+                    text-decoration: none;
+                    font-size: 14px;
+                }
+
+                    .back-home a:hover {
+                        color: #e74c3c;
+                    }
+
+            .info-text {
+                color: #666;
+                font-size: 12px;
+                text-align: center;
+                margin-top: 15px;
+            }
+    </style>
+</head>
+<body>
+    <div class="access-card">
+        <div class="logo">
+            <div class="logo-text">DRIVEHUB</div>
+            <div class="logo-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+        </div>
+
+        <h2><i class="fas fa-shield-alt"></i> Admin Access</h2>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="error-message">
+                <i class="fas fa-exclamation-circle"></i> @ViewBag.Error
+            </div>
+        }
+
+        <form method="post" action="/Admin/Access">
+            <div class="form-group">
+                <label><i class="fas fa-key"></i> Admin Secret Code</label>
+                <input type="password" name="secretCode" class="form-control" placeholder="Enter admin secret code" required>
+            </div>
+
+            <button type="submit" class="btn-access"><i class="fas fa-sign-in-alt"></i> Access Admin Panel</button>
+        </form>
+
+        <div class="back-home">
+            <a href="/"><i class="fas fa-home"></i> Back to Home</a>
+        </div>
+
+        <div class="info-text">
+            <i class="fas fa-info-circle"></i> Enter the admin secret code to access the panel
+        </div>
+    </div>
+</body>
+</html>

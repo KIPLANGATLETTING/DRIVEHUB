@@ -1,0 +1,1520 @@
+﻿@{
+    Layout = null;
+}
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@model IEnumerable<DriveHub.Models.Car>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRIVEHUB - Find It. Drive It. Own It.</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Arial', sans-serif;
+                background-color: #0f0f1a;
+            }
+
+            /* Login Button */
+            .btn-login {
+                background-color: transparent;
+                border: 2px solid #e74c3c;
+                color: #e74c3c;
+                padding: 8px 25px;
+                border-radius: 5px;
+                text-decoration: none;
+                transition: all 0.3s;
+                font-weight: 500;
+                margin-left: 10px;
+            }
+
+                .btn-login:hover {
+                    background-color: #e74c3c;
+                    color: white;
+                }
+
+            /* Register Button */
+            .btn-register {
+                background-color: #e74c3c;
+                color: white;
+                padding: 8px 25px;
+                border-radius: 5px;
+                text-decoration: none;
+                transition: background 0.3s;
+                font-weight: 500;
+                margin-left: 10px;
+            }
+
+                .btn-register:hover {
+                    background-color: #c0392b;
+                    color: white;
+                }
+
+            /* Logout Button */
+            .btn-logout {
+                background-color: transparent;
+                border: 2px solid #e74c3c;
+                color: #e74c3c;
+                padding: 8px 25px;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: all 0.3s;
+                font-weight: 500;
+                margin-left: 10px;
+            }
+
+                .btn-logout:hover {
+                    background-color: #e74c3c;
+                    color: white;
+                }
+
+            /* Glass Navbar */
+            .navbar {
+                background: rgba(26, 26, 46, 0.95);
+                backdrop-filter: blur(10px);
+                padding: 0.8rem 2rem;
+                position: fixed;
+                width: 100%;
+                top: 0;
+                z-index: 1000;
+                transition: all 0.3s ease;
+            }
+
+                .navbar.scrolled {
+                    background: #0f0f1a;
+                    backdrop-filter: blur(0);
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+                }
+
+            .navbar-brand {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                text-decoration: none;
+            }
+
+            .logo-tagline {
+                font-size: 9px;
+                color: #e74c3c;
+                letter-spacing: 2px;
+                margin-top: 2px;
+            }
+
+            .nav-link {
+                color: white !important;
+                margin: 0 15px;
+                transition: all 0.3s;
+                font-weight: 500;
+                position: relative;
+            }
+
+                .nav-link:hover {
+                    color: #e74c3c !important;
+                    transform: translateY(-2px);
+                }
+
+                .nav-link::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -5px;
+                    left: 0;
+                    width: 0;
+                    height: 2px;
+                    background: #e74c3c;
+                    transition: width 0.3s;
+                }
+
+                .nav-link:hover::after {
+                    width: 100%;
+                }
+
+            /* Mobile Toggle Button */
+            .navbar-toggler {
+                background-color: #e74c3c;
+                border: none;
+                padding: 10px 15px;
+                border-radius: 5px;
+            }
+
+            .navbar-toggler-icon {
+                background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+            }
+
+            .navbar-toggler:focus {
+                box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.5);
+                outline: none;
+            }
+
+            /* Hero Section */
+            .hero {
+                position: relative;
+                height: 100vh;
+                margin-top: 70px;
+                overflow: hidden;
+            }
+
+            .hero-video {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                z-index: 1;
+            }
+
+            .hero-overlay {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(rgba(15, 15, 26, 0.85), rgba(26, 26, 46, 0.9));
+                z-index: 2;
+            }
+
+            .hero-content {
+                position: relative;
+                z-index: 3;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                height: 100%;
+                color: white;
+            }
+
+                .hero-content h1 {
+                    font-size: 56px;
+                    font-weight: bold;
+                    margin-bottom: 20px;
+                }
+
+                .hero-content p {
+                    font-size: 20px;
+                    margin-bottom: 30px;
+                    color: #cccccc;
+                }
+
+                .hero-content .btn-primary {
+                    background-color: #e74c3c;
+                    border: none;
+                    padding: 12px 35px;
+                    font-size: 18px;
+                    margin: 0 10px;
+                    transition: background 0.3s;
+                    border-radius: 5px;
+                }
+
+                    .hero-content .btn-primary:hover {
+                        background-color: #c0392b;
+                    }
+
+                .hero-content .btn-outline {
+                    background-color: transparent;
+                    border: 2px solid #e74c3c;
+                    color: #e74c3c;
+                    padding: 12px 35px;
+                    font-size: 18px;
+                    text-decoration: none;
+                    display: inline-block;
+                    border-radius: 5px;
+                    transition: all 0.3s;
+                }
+
+                    .hero-content .btn-outline:hover {
+                        background-color: #e74c3c;
+                        color: white;
+                    }
+
+            /* Search Section - Dark Theme */
+            .search-section {
+                background-color: #1a1a2e;
+                padding: 40px;
+                border-radius: 10px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+                margin-top: -60px;
+                position: relative;
+                z-index: 10;
+                border: 1px solid #2c2c3e;
+            }
+
+                .search-section h3 {
+                    color: white;
+                    margin-bottom: 20px;
+                }
+
+                .search-section .form-control,
+                .search-section .form-select {
+                    padding: 12px;
+                    border-radius: 8px;
+                    border: 1px solid #2c2c3e;
+                    background-color: #0f0f1a;
+                    color: white;
+                }
+
+                    .search-section .form-control::placeholder {
+                        color: #888;
+                    }
+
+                    .search-section .form-control:focus,
+                    .search-section .form-select:focus {
+                        border-color: #e74c3c;
+                        outline: none;
+                        box-shadow: 0 0 5px rgba(231, 76, 60, 0.3);
+                    }
+
+                .search-section .btn-search {
+                    background-color: #e74c3c;
+                    color: white;
+                    width: 100%;
+                    padding: 12px;
+                    border-radius: 8px;
+                    font-weight: bold;
+                    border: none;
+                    transition: background 0.3s;
+                }
+
+                    .search-section .btn-search:hover {
+                        background-color: #c0392b;
+                    }
+
+            /* Featured Cars - Dark Theme */
+            .featured-cars {
+                padding: 80px 0;
+                background-color: #0f0f1a;
+            }
+
+            .section-title {
+                text-align: center;
+                margin-bottom: 50px;
+            }
+
+                .section-title h2 {
+                    font-size: 36px;
+                    color: white;
+                    margin-bottom: 15px;
+                }
+
+                .section-title p {
+                    color: #aaa;
+                }
+
+            .car-card {
+                background: #1a1a2e;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                transition: transform 0.3s;
+                margin-bottom: 30px;
+                border: 1px solid #2c2c3e;
+            }
+
+                .car-card:hover {
+                    transform: translateY(-5px);
+                }
+
+                .car-card img {
+                    width: 100%;
+                    height: 200px;
+                    object-fit: cover;
+                }
+
+                .car-card .card-body {
+                    padding: 20px;
+                }
+
+                .car-card .car-title {
+                    font-size: 20px;
+                    font-weight: bold;
+                    color: white;
+                    margin-bottom: 10px;
+                }
+
+                .car-card .car-price {
+                    font-size: 24px;
+                    color: #e74c3c;
+                    font-weight: bold;
+                    margin: 10px 0;
+                }
+
+                .car-card .car-details {
+                    display: flex;
+                    justify-content: space-between;
+                    margin: 15px 0;
+                    color: #aaa;
+                    font-size: 14px;
+                }
+
+                .car-card .btn-view {
+                    background-color: #e74c3c;
+                    color: white;
+                    width: 100%;
+                    padding: 10px;
+                    border-radius: 5px;
+                    text-decoration: none;
+                    display: inline-block;
+                    text-align: center;
+                    transition: background 0.3s;
+                }
+
+                    .car-card .btn-view:hover {
+                        background-color: #c0392b;
+                    }
+
+            /* About Section - Dark Theme */
+            .about-section {
+                padding: 80px 0;
+                background-color: #0f0f1a;
+            }
+
+            .about-image {
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            }
+
+                .about-image img {
+                    width: 100%;
+                    height: auto;
+                }
+
+            .about-content h2 {
+                color: white;
+                font-size: 36px;
+                margin-bottom: 20px;
+                font-weight: bold;
+            }
+
+            .about-content p {
+                color: #aaa;
+                line-height: 1.8;
+                margin-bottom: 20px;
+            }
+
+            .stats-row {
+                display: flex;
+                gap: 30px;
+                margin: 30px 0;
+            }
+
+            .stat-item {
+                text-align: center;
+            }
+
+            .stat-number {
+                display: block;
+                font-size: 28px;
+                font-weight: bold;
+                color: #e74c3c;
+            }
+
+            .stat-label {
+                font-size: 14px;
+                color: #aaa;
+            }
+
+            .btn-about {
+                background-color: #e74c3c;
+                color: white;
+                padding: 12px 30px;
+                border-radius: 5px;
+                text-decoration: none;
+                display: inline-block;
+                transition: all 0.3s;
+            }
+
+                .btn-about:hover {
+                    background-color: #c0392b;
+                    color: white;
+                }
+
+            /* Stats Section - Separate */
+            .stats-section {
+                background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+                padding: 80px 0;
+                border-top: 1px solid #2c2c3e;
+                border-bottom: 1px solid #2c2c3e;
+            }
+
+            .stats-grid {
+                display: flex;
+                justify-content: space-around;
+                flex-wrap: wrap;
+                gap: 40px;
+                margin-top: 40px;
+            }
+
+            .stat-card {
+                text-align: center;
+                padding: 30px 40px;
+                background: rgba(26, 26, 46, 0.6);
+                border-radius: 15px;
+                border: 1px solid #2c2c3e;
+                transition: all 0.3s;
+                min-width: 180px;
+            }
+
+                .stat-card:hover {
+                    transform: translateY(-10px);
+                    border-color: #e74c3c;
+                    box-shadow: 0 10px 30px rgba(231, 76, 60, 0.2);
+                }
+
+            .stat-icon i {
+                font-size: 48px;
+                color: #e74c3c;
+                margin-bottom: 15px;
+            }
+
+            .stat-number {
+                font-size: 42px;
+                font-weight: bold;
+                color: #e74c3c;
+                margin-bottom: 10px;
+            }
+
+            .stat-label {
+                font-size: 16px;
+                color: #aaa;
+                letter-spacing: 1px;
+            }
+
+            @@media (max-width: 768px) {
+                .stats-grid {
+                    gap: 20px;
+                }
+
+                .stat-card {
+                    padding: 20px 25px;
+                    min-width: 140px;
+                }
+
+                .stat-number {
+                    font-size: 32px;
+                }
+
+                .stat-icon i {
+                    font-size: 36px;
+                }
+            }
+
+            /* Mission & Vision - Dark Theme */
+            .mission-vision {
+                padding: 60px 0;
+                background-color: #0f0f1a;
+            }
+
+            .mission-box, .vision-box {
+                background: #1a1a2e;
+                padding: 40px;
+                border-radius: 10px;
+                box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+                text-align: center;
+                height: 100%;
+                transition: transform 0.3s;
+                border: 1px solid #2c2c3e;
+            }
+
+                .mission-box:hover, .vision-box:hover {
+                    transform: translateY(-5px);
+                }
+
+                .mission-box i, .vision-box i {
+                    font-size: 48px;
+                    color: #e74c3c;
+                    margin-bottom: 20px;
+                }
+
+                .mission-box h3, .vision-box h3 {
+                    color: white;
+                    margin-bottom: 15px;
+                }
+
+                .mission-box p, .vision-box p {
+                    color: #aaa;
+                    line-height: 1.6;
+                }
+
+            /* Core Values - Dark Theme */
+            .values-section {
+                background-color: #1a1a2e;
+                padding: 60px 0;
+            }
+
+                .values-section .section-title h2 {
+                    color: white;
+                }
+
+            .values-grid {
+                margin-top: 40px;
+            }
+
+            .value-card {
+                text-align: center;
+                padding: 30px;
+                background: #0f0f1a;
+                border-radius: 10px;
+                margin-bottom: 30px;
+                transition: all 0.3s;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+                border: 1px solid #2c2c3e;
+            }
+
+                .value-card:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 10px 25px rgba(231, 76, 60, 0.2);
+                }
+
+                .value-card i {
+                    font-size: 40px;
+                    color: #e74c3c;
+                    margin-bottom: 20px;
+                }
+
+                .value-card h4 {
+                    color: white;
+                    margin-bottom: 15px;
+                    font-size: 20px;
+                }
+
+                .value-card p {
+                    color: #aaa;
+                    font-size: 14px;
+                    line-height: 1.6;
+                }
+
+            /* Team Section - 2x2 Grid Full Width */
+            .team-section {
+                padding: 80px 0;
+                background-color: #0f0f1a;
+            }
+
+            .team-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 40px;
+                width: 100%;
+            }
+
+            .team-member {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                background: #1a1a2e;
+                border-radius: 15px;
+                padding: 30px;
+                border: 1px solid #2c2c3e;
+                transition: all 0.3s;
+                width: 100%;
+            }
+
+                .team-member:hover {
+                    transform: translateY(-5px);
+                    border-color: #e74c3c;
+                    box-shadow: 0 10px 25px rgba(231, 76, 60, 0.15);
+                }
+
+            .team-image-rect {
+                width: 140px;
+                height: 140px;
+                border-radius: 12px;
+                overflow: hidden;
+                margin-bottom: 20px;
+                background-color: #2c2c3e;
+            }
+
+                .team-image-rect img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+
+            .team-info {
+                width: 100%;
+            }
+
+                .team-info h3 {
+                    color: white;
+                    font-size: 22px;
+                    margin-bottom: 5px;
+                }
+
+            .team-title {
+                color: #e74c3c;
+                font-weight: 500;
+                margin-bottom: 12px;
+                font-size: 14px;
+                letter-spacing: 1px;
+            }
+
+            .team-bio {
+                color: #aaa;
+                line-height: 1.6;
+                margin-bottom: 15px;
+                font-size: 14px;
+                padding: 0 10px;
+            }
+
+            .team-social {
+                display: flex;
+                gap: 15px;
+                justify-content: center;
+            }
+
+                .team-social a {
+                    color: #aaa;
+                    font-size: 18px;
+                    transition: color 0.3s;
+                }
+
+                    .team-social a:hover {
+                        color: #e74c3c;
+                    }
+
+            /* Mobile Responsive for Team */
+            @@media (max-width: 768px) {
+                .team-grid {
+                    grid-template-columns: 1fr;
+                    gap: 25px;
+                }
+
+                .team-image-rect {
+                    width: 120px;
+                    height: 120px;
+                }
+
+                .team-info h3 {
+                    font-size: 20px;
+                }
+            }
+
+            /* CTA Section */
+            .cta-section {
+                background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+                padding: 80px 0;
+                text-align: center;
+                color: white;
+                border-top: 1px solid #2c2c3e;
+                border-bottom: 1px solid #2c2c3e;
+            }
+
+                .cta-section h2 {
+                    font-size: 36px;
+                    margin-bottom: 20px;
+                }
+
+                .cta-section p {
+                    margin-bottom: 30px;
+                    font-size: 18px;
+                    color: #aaa;
+                }
+
+            .btn-cta {
+                background-color: #e74c3c;
+                color: white;
+                padding: 12px 35px;
+                border-radius: 5px;
+                text-decoration: none;
+                font-weight: bold;
+                transition: background 0.3s;
+                display: inline-block;
+            }
+
+                .btn-cta:hover {
+                    background-color: #c0392b;
+                    color: white;
+                }
+
+            /* Why Choose Us - Dark Theme */
+            .why-choose {
+                background-color: #1a1a2e;
+                color: white;
+                padding: 80px 0;
+            }
+
+            .feature-box {
+                text-align: center;
+                padding: 30px;
+            }
+
+                .feature-box i {
+                    font-size: 48px;
+                    color: #e74c3c;
+                    margin-bottom: 20px;
+                }
+
+                .feature-box h4 {
+                    margin-bottom: 15px;
+                    color: white;
+                }
+
+                .feature-box p {
+                    color: #aaa;
+                }
+
+            /* Contact Section */
+            .contact-section {
+                padding: 80px 0;
+                background-color: #0f0f1a;
+            }
+
+            .contact-card {
+                background: #1a1a2e;
+                border-radius: 15px;
+                padding: 40px 30px;
+                text-align: center;
+                border: 1px solid #2c2c3e;
+                transition: all 0.3s;
+                height: 100%;
+            }
+
+                .contact-card:hover {
+                    transform: translateY(-5px);
+                    border-color: #e74c3c;
+                }
+
+                .contact-card i {
+                    font-size: 48px;
+                    color: #e74c3c;
+                    margin-bottom: 20px;
+                }
+
+                .contact-card h4 {
+                    color: white;
+                    margin-bottom: 15px;
+                }
+
+                .contact-card p {
+                    color: #aaa;
+                    line-height: 1.6;
+                    margin-bottom: 0;
+                }
+
+            .contact-form {
+                background: #1a1a2e;
+                border-radius: 15px;
+                padding: 40px;
+                border: 1px solid #2c2c3e;
+                margin-top: 30px;
+            }
+
+                .contact-form h3 {
+                    color: white;
+                }
+
+                .contact-form .form-control {
+                    background-color: #0f0f1a;
+                    border: 1px solid #2c2c3e;
+                    color: white;
+                    padding: 12px 15px;
+                    border-radius: 8px;
+                }
+
+                    .contact-form .form-control:focus {
+                        border-color: #e74c3c;
+                        outline: none;
+                        box-shadow: 0 0 5px rgba(231, 76, 60, 0.3);
+                    }
+
+                    .contact-form .form-control::placeholder {
+                        color: #888;
+                    }
+
+            .btn-send {
+                background-color: #e74c3c;
+                color: white;
+                padding: 12px 35px;
+                border-radius: 8px;
+                border: none;
+                font-weight: bold;
+                transition: background 0.3s;
+            }
+
+                .btn-send:hover {
+                    background-color: #c0392b;
+                    color: white;
+                }
+
+            @@media (max-width: 768px) {
+                .contact-section {
+                    padding: 50px 0;
+                }
+
+                .contact-card {
+                    padding: 30px 20px;
+                }
+
+                .contact-form {
+                    padding: 25px;
+                }
+            }
+
+            /* Footer - Dark Theme */
+            .footer {
+                background-color: #0a0a0f;
+                color: #999;
+                padding: 50px 0 20px;
+            }
+
+                .footer h5 {
+                    color: white;
+                    margin-bottom: 20px;
+                }
+
+            .footer-logo {
+                font-size: 28px;
+                font-weight: bold;
+                color: white;
+                margin-bottom: 5px;
+            }
+
+            .footer-tagline {
+                font-size: 11px;
+                color: #e74c3c;
+                letter-spacing: 1px;
+            }
+
+            .footer a {
+                color: #999;
+                text-decoration: none;
+                transition: color 0.3s;
+            }
+
+                .footer a:hover {
+                    color: #e74c3c;
+                }
+
+            .footer ul {
+                padding-left: 0;
+            }
+
+            .footer li {
+                margin-bottom: 8px;
+            }
+
+            .copyright {
+                text-align: center;
+                padding-top: 30px;
+                margin-top: 30px;
+                border-top: 1px solid #1a1a2e;
+            }
+
+            /* Alert Messages */
+            .alert {
+                padding: 15px 20px;
+                border-radius: 10px;
+                margin-bottom: 30px;
+                border: none;
+            }
+
+            .alert-success {
+                background-color: rgba(46, 204, 113, 0.2);
+                border: 1px solid #2ecc71;
+                color: #2ecc71;
+            }
+
+            .alert-danger {
+                background-color: rgba(231, 76, 60, 0.2);
+                border: 1px solid #e74c3c;
+                color: #e74c3c;
+            }
+
+            .alert i {
+                margin-right: 10px;
+            }
+
+            /* Mobile Responsive */
+            @@media (max-width: 992px) {
+                .navbar-collapse {
+                    background-color: #0f0f1a;
+                    padding: 20px;
+                    border-radius: 10px;
+                    margin-top: 15px;
+                    border: 1px solid #2c2c3e;
+                }
+
+                .nav-item {
+                    margin: 10px 0;
+                }
+
+                .btn-login, .btn-register, .btn-logout {
+                    display: inline-block;
+                    margin: 5px 0;
+                    text-align: center;
+                }
+
+                .hero-content h1 {
+                    font-size: 32px;
+                }
+
+                .hero-content p {
+                    font-size: 16px;
+                }
+
+                .stats-row {
+                    justify-content: space-between;
+                    gap: 15px;
+                }
+
+                .stat-number {
+                    font-size: 22px;
+                }
+
+                .about-content h2 {
+                    font-size: 28px;
+                }
+
+                .section-title h2 {
+                    font-size: 28px;
+                }
+            }
+
+            @@media (max-width: 768px) {
+                .hero-content .btn-primary,
+                .hero-content .btn-outline {
+                    padding: 8px 20px;
+                    font-size: 14px;
+                    margin: 5px;
+                }
+
+                .search-section {
+                    margin-top: -30px;
+                    padding: 20px;
+                }
+
+                .stats-row {
+                    flex-wrap: wrap;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar with Logo -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/Images/logo.png" alt="DRIVEHUB" style="height: 30px;">
+                <div class="logo-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Cars">Cars</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/Admin/Dashboard">Admin Panel</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" href="/Customer/Dashboard">Dashboard</a></li>
+                        <li class="nav-item" style="text-align: center;">
+                            <span style="color: white;">Welcome</span>
+                            <span style="color: #e74c3c; display: block; font-weight: bold;">@User.Identity.Name.Split('@')[0]</span>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="btn-login" href="/Account/Login">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn-register" href="/Account/Register">Register</a>
+                        </li>
+                    }
+                </ul>
+
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <form method="post" action="/Account/Logout" class="ms-2">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Looping Video -->
+    <div class="hero">
+        <video class="hero-video" autoplay loop muted playsinline>
+            <source src="/Videos/herovideo.mp4" type="video/mp4">
+            <img src="/Images/logo.jpg" alt="DRIVEHUB">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="container">
+                <h1>Best Cars For The Best Journey</h1>
+                <p>We Provide The Best Quality Cars At The Best Prices.<br>Find Your Dream Car With Us.</p>
+                <a href="/Cars" class="btn-primary btn">Browse Cars</a>
+                <a href="#search" class="btn-outline">Learn More</a>
+            </div>
+        </div>
+    </div>
+    
+    <form asp-action="Index" asp-controller="Cars" method="get">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="searchMake" class="form-control" placeholder="Car Make">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="searchModel" class="form-control" placeholder="Car Model">
+            </div>
+            <div class="col-md-3">
+                <select name="fuelType" class="form-select">
+                    <option value="">Fuel Type</option>
+                    <option>Petrol</option>
+                    <option>Diesel</option>
+                    <option>Electric</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn-search btn">Search Cars <i class="fas fa-search"></i></button>
+            </div>
+        </div>
+    </form>
+    <!-- Featured Cars -->
+    <div class="featured-cars">
+        <div class="container">
+            <div class="section-title">
+                <h2>Featured Cars</h2>
+                <p>Check out our latest arrivals</p>
+            </div>
+            <div class="row">
+                @{
+                    var featuredCars = ViewBag.FeaturedCars as List<DriveHub.Models.Car>;
+                }
+                @if (featuredCars != null && featuredCars.Any())
+                {
+                    foreach (var car in featuredCars)
+                    {
+                        <div class="col-md-4">
+                            <div class="car-card">
+                                <img src="@(string.IsNullOrEmpty(car.ImageUrl) ? "https://placehold.co/600x400/1a1a2e/white?text=No+Image" : car.ImageUrl)" alt="@car.Make @car.Model" class="car-image">
+                                <div class="card-body">
+                                    <div class="car-title">@car.Make @car.Model @car.Year</div>
+                                    <div class="car-price">KES @string.Format("{0:N0}", car.Price)</div>
+                                    <div class="car-details">
+                                        <span><i class="fas fa-calendar"></i> @car.Year</span>
+                                        <span><i class="fas fa-gas-pump"></i> @car.FuelType</span>
+                                        <span><i class="fas fa-cog"></i> @car.Transmission</span>
+                                    </div>
+                                    <a href="/Cars/Details/@car.Id" class="btn-view">View Details <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12 text-center text-white">
+                        <i class="fas fa-car fa-3x mb-3" style="color: #e74c3c;"></i>
+                        <h4>No cars available yet</h4>
+                        <p class="text-muted">Check back soon for our latest arrivals</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <div class="about-image">
+                        <img src="/images/about-car.jpg" alt="DRIVEHUB Showroom" onerror="this.src='https://images.unsplash.com/photo-1550355291-bbee04a92027?auto=format&fit=crop&w=600&h=400&q=80'">
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="about-content">
+                        <h2>About DRIVEHUB</h2>
+                        <p>DRIVEHUB is a premier car dealership dedicated to providing quality vehicles at competitive prices. Founded in 2020, we have grown to become one of Kenya's most trusted names in the automotive industry.</p>
+                        <p>Our mission is simple: to connect people with their dream cars while ensuring transparency, reliability, and exceptional customer service.</p>
+                        <a href="/Cars" class="btn-about">Browse Our Cars <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section - Separate -->
+    <div class="stats-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Our Achievements</h2>
+                <p>Numbers that speak for themselves</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="stat-number">500+</div>
+                    <div class="stat-label">Cars Sold</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-smile"></i>
+                    </div>
+                    <div class="stat-number">200+</div>
+                    <div class="stat-label">Happy Customers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="stat-number">4.8</div>
+                    <div class="stat-label">Customer Rating</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-number">5+</div>
+                    <div class="stat-label">Years of Excellence</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission & Vision -->
+    <div class="container mission-vision">
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="mission-box">
+                    <i class="fas fa-bullseye"></i>
+                    <h3>Our Mission</h3>
+                    <p>To provide quality, reliable vehicles with transparent pricing and exceptional customer service, making car ownership accessible and enjoyable for everyone.</p>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="vision-box">
+                    <i class="fas fa-eye"></i>
+                    <h3>Our Vision</h3>
+                    <p>To become East Africa's most trusted car dealership, known for integrity, innovation, and putting customers first in every transaction.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Values -->
+    <div class="values-section">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 style="color: #1a1a2e;">Our Core Values</h2>
+                <p style="color: #666;">The principles that guide everything we do</p>
+            </div>
+            <div class="row values-grid">
+                <div class="col-md-3 col-sm-6">
+                    <div class="value-card">
+                        <i class="fas fa-handshake"></i>
+                        <h4>Integrity</h4>
+                        <p>We believe in honest dealings and transparency in every transaction.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="value-card">
+                        <i class="fas fa-star"></i>
+                        <h4>Quality</h4>
+                        <p>Every car in our inventory meets our strict quality standards.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="value-card">
+                        <i class="fas fa-heart"></i>
+                        <h4>Customer First</h4>
+                        <p>Your satisfaction is our top priority, from browsing to purchase.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="value-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Innovation</h4>
+                        <p>We embrace technology to make car buying simpler and faster.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Section - 2x2 Grid -->
+    <div class="team-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Meet Our Leadership Team</h2>
+                <p>Passionate professionals dedicated to your satisfaction</p>
+            </div>
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="team-image-rect">
+                        <img src="/images/ceo1.jpg" alt="Collins Letting">
+                    </div>
+                    <div class="team-info">
+                        <h3>Collins Letting</h3>
+                        <p class="team-title">CEO & Founder</p>
+                        <p class="team-bio">With over 15 years in the automotive industry, Collins leads DRIVEHUB with passion and vision.</p>
+                        <div class="team-social">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-facebook"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="team-image-rect">
+                        <img src="/Images/sarah.jpg" alt="Sarah Kariuki">
+                    </div>
+                    <div class="team-info">
+                        <h3>Sarah Kariuki</h3>
+                        <p class="team-title">Sales Director</p>
+                        <p class="team-bio">Sarah ensures every customer finds the perfect car for their needs and budget.</p>
+                        <div class="team-social">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-facebook"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="team-image-rect">
+                        <img src="/Images/ochieng.jpg" alt="Michael Otieno">
+                    </div>
+                    <div class="team-info">
+                        <h3>Michael Otieno</h3>
+                        <p class="team-title">Operations Manager</p>
+                        <p class="team-bio">Michael oversees inventory, logistics, and ensures smooth daily operations.</p>
+                        <div class="team-social">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-facebook"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="team-member">
+                    <div class="team-image-rect">
+                        <img src="/Images/marketing.jpg" alt="Marketing Director">
+                    </div>
+                    <div class="team-info">
+                        <h3>James Odhiambo</h3>
+                        <p class="team-title">Marketing Director</p>
+                        <p class="team-bio">James leads our marketing strategy and brand growth across East Africa.</p>
+                        <div class="team-social">
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-facebook"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action -->
+    <div class="cta-section">
+        <div class="container">
+            <h2>Ready to Find Your Dream Car?</h2>
+            <p>Visit our showroom or browse our online inventory today.</p>
+            <a href="/Cars" class="btn-cta">Browse Cars <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </div>
+
+    <!-- Why Choose Us -->
+    <div class="why-choose">
+        <div class="container">
+            <div class="section-title">
+                <h2 style="color: white;">Why Choose DRIVEHUB</h2>
+                <p style="color: #cccccc;">We make your drive memorable</p>
+            </div>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <i class="fas fa-check-circle"></i>
+                        <h4>Trusted Quality</h4>
+                        <p>All cars inspected and certified</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h4>Best Prices</h4>
+                        <p>Competitive pricing guaranteed</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <i class="fas fa-headset"></i>
+                        <h4>24/7 Support</h4>
+                        <p>We're here to help anytime</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="feature-box">
+                        <i class="fas fa-car"></i>
+                        <h4>Wide Selection</h4>
+                        <p>Multiple brands and models</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Contact Us</h2>
+                <p>Get in touch with our team</p>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success text-center">
+                    <i class="fas fa-check-circle"></i> @TempData["Success"]
+                </div>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger text-center">
+                    <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+                </div>
+            }
+
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <div class="contact-card">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h4>Visit Us</h4>
+                        <p>123 Nairobi Road,<br>Westlands, Nairobi, Kenya</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="contact-card">
+                        <i class="fas fa-phone-alt"></i>
+                        <h4>Call Us</h4>
+                        <p>+254 700 000000<br>+254 711 111111</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <div class="contact-card">
+                        <i class="fas fa-envelope"></i>
+                        <h4>Email Us</h4>
+                        <p>info@drivehub.com<br>sales@drivehub.com</p>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-lg-8 mx-auto">
+                    <div class="contact-form">
+                        <h3 class="text-center mb-4">Send us a message</h3>
+                        <form method="post" action="/Home/SubmitContact">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <input type="text" name="Name" class="form-control" placeholder="Your Name" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="email" name="Email" class="form-control" placeholder="Your Email" required>
+                                </div>
+                                <div class="col-12">
+                                    <input type="text" name="Subject" class="form-control" placeholder="Subject" required>
+                                </div>
+                                <div class="col-12">
+                                    <textarea name="Message" class="form-control" rows="5" placeholder="Your Message" required></textarea>
+                                </div>
+                                <div class="col-12 text-center">
+                                    <button type="submit" class="btn-send">Send Message <i class="fas fa-paper-plane"></i></button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="footer-logo">DRIVEHUB</div>
+                    <div class="footer-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+                    <p style="margin-top: 15px;">Your trusted partner for quality cars. We make your drive memorable.</p>
+                </div>
+                <div class="col-md-2">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/">Home</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="/Cars">Cars</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Contact Info</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-phone"></i> +254 700 000000</li>
+                        <li><i class="fas fa-envelope"></i> info@drivehub.com</li>
+                        <li><i class="fas fa-map-marker-alt"></i> Nairobi, Kenya</li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h5>Follow Us</h5>
+                    <i class="fab fa-facebook fa-2x me-2" style="color: #e74c3c;"></i>
+                    <i class="fab fa-twitter fa-2x me-2" style="color: #e74c3c;"></i>
+                    <i class="fab fa-instagram fa-2x me-2" style="color: #e74c3c;"></i>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 DRIVEHUB. All rights reserved. FIND IT. DRIVE IT. OWN IT.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+        var navbar = document.querySelector('.navbar');
+        if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+        } else {
+        navbar.classList.remove('scrolled');
+        }
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+        target.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+        });
+        }
+        });
+        });
+    </script>
+</body>
+</html>

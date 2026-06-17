@@ -1,0 +1,1273 @@
+﻿@using Newtonsoft.Json
+@{
+    Layout = null;
+}
+@model DriveHub.Models.Car
+
+
+
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+@using Microsoft.EntityFrameworkCore
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@Model.Make @Model.Model @Model.Year - DRIVEHUB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #0f0f1a;
+        }
+
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 0.4rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-decoration: none;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            letter-spacing: 2px;
+        }
+
+        .logo-tagline {
+            font-size: 7px;
+            color: #e74c3c;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 12px;
+            transition: color 0.3s;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            color: #e74c3c !important;
+        }
+
+        .btn-login, .btn-register {
+            padding: 6px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-left: 8px;
+            font-size: 14px;
+        }
+
+        .btn-login {
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
+            background: transparent;
+        }
+
+        .btn-login:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-register {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-register:hover {
+            background: #c0392b;
+            color: white;
+        }
+
+        .btn-logout {
+            background-color: transparent;
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
+            padding: 6px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-left: 8px;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .details-container {
+            margin-top: 100px;
+            padding: 20px;
+        }
+
+        .main-image-container {
+            position: relative;
+            cursor: pointer;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+        }
+
+        .image-overlay {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: white;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .thumbnail-gallery {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .thumbnail {
+            width: 90px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .thumbnail:hover {
+            transform: translateY(-3px);
+            border-color: #e74c3c;
+        }
+
+        .thumbnail.active {
+            border-color: #e74c3c;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.5);
+        }
+
+        .price-tag {
+            background: #e74c3c;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .specs-card, .features-card, .similar-card {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #2c2c3e;
+            margin-bottom: 25px;
+        }
+
+        .specs-title, .features-title, .similar-title {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #2c2c3e;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #2c2c3e;
+        }
+
+        .spec-label {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .spec-value {
+            color: white;
+            font-weight: 500;
+        }
+
+        .description-card {
+            background: #1a1a2e;
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #2c2c3e;
+            margin-bottom: 25px;
+        }
+
+        .description-title {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .description-text {
+            color: #aaa;
+            line-height: 1.8;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .feature-item i {
+            color: #2ecc71;
+            width: 20px;
+        }
+
+        .similar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .similar-card-item {
+            background: #0f0f1a;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #2c2c3e;
+            transition: all 0.3s;
+        }
+
+        .similar-card-item:hover {
+            transform: translateY(-5px);
+            border-color: #e74c3c;
+        }
+
+        .similar-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .similar-body {
+            padding: 15px;
+        }
+
+        .similar-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .similar-price {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .btn-similar {
+            background-color: #e74c3c;
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .btn-similar:hover {
+            background-color: #c0392b;
+            color: white;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #e74c3c;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            color: #c0392b;
+        }
+
+        .modal-gallery {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.95);
+        }
+
+        .modal-content {
+            position: relative;
+            margin: auto;
+            padding: 20px;
+            width: 90%;
+            max-width: 1200px;
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-image {
+            max-width: 90%;
+            max-height: 80vh;
+            object-fit: contain;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: #e74c3c;
+        }
+
+        .modal-prev, .modal-next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            font-size: 40px;
+            padding: 20px 15px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .modal-prev {
+            left: 20px;
+        }
+
+        .modal-next {
+            right: 20px;
+        }
+
+        .modal-prev:hover, .modal-next:hover {
+            background: #e74c3c;
+        }
+
+        .image-counter {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        .footer {
+            background-color: #0a0a0f;
+            color: #999;
+            padding: 50px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .footer-tagline {
+            font-size: 11px;
+            color: #e74c3c;
+            letter-spacing: 1px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid #1a1a2e;
+        }
+
+        @@media (max-width: 768px) {
+            .main-image {
+                height: 300px;
+            }
+            .thumbnail {
+                width: 70px;
+                height: 55px;
+            }
+            .specs-grid, .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .similar-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+            /* Contact Cards */
+            .contact-card {
+                transition: all 0.3s ease;
+            }
+
+                .contact-card:hover {
+                    transform: translateY(-5px);
+                    border-color: #e74c3c !important;
+                    box-shadow: 0 10px 25px rgba(231, 76, 60, 0.15);
+                }
+
+                /* WhatsApp icon pulse */
+                .contact-card .fa-whatsapp {
+                    animation: none;
+                }
+
+                .contact-card:hover .fa-whatsapp {
+                    animation: pulse 1s infinite;
+                }
+
+            @@keyframes pulse {
+                0% {
+                    transform: scale(1);
+                }
+
+                50% {
+                    transform: scale(1.1);
+                }
+
+                100% {
+                    transform: scale(1);
+                }
+            }
+            /* Price Header */
+            .price-header {
+                background: linear-gradient(135deg, #e74c3c, #c0392b);
+                padding: 15px 25px;
+                border-radius: 12px;
+                margin-bottom: 20px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+
+                .price-header .price {
+                    font-size: 32px;
+                    font-weight: bold;
+                    color: white;
+                }
+
+                .price-header .price-tag {
+                    font-size: 14px;
+                    color: #ffd0d0;
+                }
+
+            /* Status Badge */
+            .status-badge {
+                padding: 8px 20px;
+                border-radius: 20px;
+                font-size: 14px;
+                font-weight: bold;
+                display: inline-block;
+            }
+
+            .status-available {
+                background: rgba(46,204,113,0.2);
+                color: #2ecc71;
+                border: 1px solid #2ecc71;
+            }
+
+            .status-sold {
+                background: rgba(231,76,60,0.2);
+                color: #e74c3c;
+                border: 1px solid #e74c3c;
+            }
+
+            /* Car Title */
+            .car-title {
+                font-size: 28px;
+                font-weight: bold;
+                color: white;
+                margin: 20px 0 10px;
+            }
+
+            .car-subtitle {
+                color: #aaa;
+                font-size: 14px;
+                display: flex;
+                gap: 15px;
+                flex-wrap: wrap;
+                margin-bottom: 20px;
+            }
+
+                .car-subtitle span {
+                    background: #1a1a2e;
+                    padding: 5px 15px;
+                    border-radius: 20px;
+                    border: 1px solid #2c2c3e;
+                }
+
+                .car-subtitle i {
+                    color: #e74c3c;
+                    margin-right: 5px;
+                }
+
+            /* Contact Cards */
+            .contact-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+                margin-top: 20px;
+            }
+
+            .contact-card {
+                background: #1a1a2e;
+                border-radius: 12px;
+                padding: 20px;
+                border: 1px solid #2c2c3e;
+                transition: all 0.3s;
+                text-align: center;
+                text-decoration: none;
+                display: block;
+            }
+
+                .contact-card:hover {
+                    transform: translateY(-5px);
+                    border-color: #e74c3c;
+                }
+
+                .contact-card i {
+                    font-size: 28px;
+                    display: block;
+                    margin-bottom: 8px;
+                }
+
+                .contact-card h6 {
+                    color: white;
+                    margin: 0;
+                }
+
+                .contact-card p {
+                    color: #aaa;
+                    font-size: 12px;
+                    margin: 5px 0 0;
+                }
+
+
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/Images/logo.png" alt="DRIVEHUB" style="height: 35px;">
+                <div class="logo-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Cars">Cars</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#contact">Contact</a></li>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/Admin/Dashboard">Admin Panel</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" href="/Customer/Dashboard">Dashboard</a></li>
+                        <li class="nav-item" style="text-align: center;">
+                            <span style="color: white;">Welcome</span>
+                            <span style="color: #e74c3c; display: block; font-weight: bold;">@User.Identity.Name.Split('@')[0]</span>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="btn-login" href="/Account/Login">Login</a></li>
+                        <li class="nav-item"><a class="btn-register" href="/Account/Register">Register</a></li>
+                    }
+                </ul>
+
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <form method="post" action="/Account/Logout" class="d-inline">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div class="container details-container">
+        <a href="/Cars" class="back-button"><i class="fas fa-arrow-left"></i> Back to Cars</a>
+
+    <div class="row">
+    <!-- Left Column - Images -->
+    <div class="col-lg-6 mb-4">
+        @{
+            // Build image list FIRST
+            var allImageUrls = new List<string>();
+            
+            if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                allImageUrls.Add(Model.ImageUrl);
+            }
+            
+            if (Model.CarImages != null && Model.CarImages.Any())
+            {
+                foreach (var img in Model.CarImages.OrderBy(i => i.DisplayOrder))
+                {
+                    if (!allImageUrls.Contains(img.ImageUrl))
+                    {
+                        allImageUrls.Add(img.ImageUrl);
+                    }
+                }
+            }
+        }
+        
+        <div class="main-image-container" onclick="openGallery()">
+            <img id="mainImage" src="@(allImageUrls.Any() ? allImageUrls.First() : "https://placehold.co/800x500/1a1a2e/white?text=No+Image")" alt="@Model.Make @Model.Model" class="main-image">
+            <div class="image-overlay">
+                <i class="fas fa-expand"></i> Click to view gallery (<span id="imageCountDisplay">@allImageUrls.Count</span> images)
+            </div>
+        </div>
+
+        <!-- Thumbnails -->
+        <div class="thumbnail-gallery" id="thumbnailGallery">
+            @if (allImageUrls.Any())
+            {
+                for (int i = 0; i < allImageUrls.Count; i++)
+                {
+                    <img src="@allImageUrls[i]" alt="Car Image @(i+1)" class="thumbnail @(i == 0 ? "active" : "")" onclick="changeImage('@allImageUrls[i]', this)">
+                }
+            }
+            else
+            {
+                <img src="https://placehold.co/800x500/1a1a2e/white?text=No+Image" alt="No Image" class="thumbnail active">
+            }
+        </div>
+    </div>
+
+            <!-- Right Column - Contact Options -->
+            <div class="col-lg-6 mb-4">
+                <!-- Price at the top -->
+                <div class="price-header">
+                    <div>
+                        <div class="price">KES @string.Format("{0:N0}", Model.Price)</div>
+                        <div class="price-tag">
+                            <i class="fas fa-tag"></i>
+                            @if (Model.Price > 5000000)
+                            {
+                                <span>Negotiable</span>
+                            }
+                            else
+                            {
+                                <span>Fixed Price</span>
+                            }
+                        </div>
+                    </div>
+                    <div>
+                        @if (Model.Status == "Available")
+                        {
+                            <span class="status-badge status-available"><i class="fas fa-check-circle"></i> Available</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-sold"><i class="fas fa-sold-out"></i> Sold</span>
+                        }
+                    </div>
+                </div>
+
+                <!-- Car Title -->
+                <div class="car-title">@Model.Make @Model.Model</div>
+                <div class="car-subtitle">
+                    <span><i class="fas fa-calendar"></i> @Model.Year</span>
+                    <span><i class="fas fa-gas-pump"></i> @Model.FuelType</span>
+                    <span><i class="fas fa-microchip"></i> @(Model.EngineSize ?? "N/A")</span>
+                    <span><i class="fas fa-check-circle"></i> @(Model.Condition ?? "Fresh Import")</span>
+                </div>
+
+                <!-- Contact Cards -->
+                <div class="contact-grid">
+                    <a href="https://wa.me/254700000000?text=Hello%20DRIVEHUB%2C%20I%27m%20interested%20in%20the%20@Model.Make%20@Model.Model%20(@Model.Year)" target="_blank" class="contact-card">
+                        <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                        <h6>WhatsApp</h6>
+                        <p>Chat on WhatsApp</p>
+                    </a>
+                    <a href="tel:+254700000000" class="contact-card">
+                        <i class="fas fa-phone-alt" style="color: #3498db;"></i>
+                        <h6>Call Us</h6>
+                        <p>Speak to agent</p>
+                    </a>
+                    <a href="mailto:info@drivehub.com?subject=Inquiry%20about%20@Model.Make%20@Model.Model%20(@Model.Year)" class="contact-card">
+                        <i class="fas fa-envelope" style="color: #e74c3c;"></i>
+                        <h6>Email</h6>
+                        <p>Send inquiry</p>
+                    </a>
+                    <div onclick="openChat()" class="contact-card" style="cursor: pointer;">
+                        <i class="fas fa-robot" style="color: #9b59b6;"></i>
+                        <h6>AI Chat</h6>
+                        <p>Get instant answers</p>
+                    </div>
+                </div>
+            </div>
+           
+                <!-- Status Badge -->
+                <div class="mt-4">
+                    @if (Model.Status == "Available")
+                    {
+                        <span class="badge bg-success" style="padding: 10px 20px; font-size: 16px;">
+                            <i class="fas fa-check-circle"></i> Available Now
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger" style="padding: 10px 20px; font-size: 16px;">
+                            <i class="fas fa-sold-out"></i> Sold Out
+                        </span>
+                    }
+                </div>
+            </div>
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="specs-card">
+                    <div class="specs-title">Specifications</div>
+                    <div class="specs-grid">
+                        <div class="spec-item"><span class="spec-label">MAKE</span><span class="spec-value">@Model.Make</span></div>
+                        <div class="spec-item"><span class="spec-label">MODEL</span><span class="spec-value">@Model.Model</span></div>
+                        <div class="spec-item"><span class="spec-label">YEAR</span><span class="spec-value">@Model.Year</span></div>
+                        <div class="spec-item"><span class="spec-label">CONDITION</span><span class="spec-value">@(Model.Condition ?? "Fresh Import")</span></div>
+                        <div class="spec-item"><span class="spec-label">LOCATION</span><span class="spec-value">@(Model.Location ?? "Nairobi")</span></div>
+                        <div class="spec-item"><span class="spec-label">FUEL</span><span class="spec-value">@Model.FuelType</span></div>
+                        <div class="spec-item"><span class="spec-label">BODY</span><span class="spec-value">@(Model.BodyType ?? "Hatchback")</span></div>
+                        <div class="spec-item"><span class="spec-label">MILEAGE</span><span class="spec-value">@Model.Mileage.ToString("N0") km</span></div>
+                        <div class="spec-item"><span class="spec-label">ENGINE</span><span class="spec-value">@(Model.EngineSize ?? "Not Specified")</span></div>
+                        <div class="spec-item"><span class="spec-label">GEARBOX</span><span class="spec-value">@Model.Transmission</span></div>
+                        <div class="spec-item"><span class="spec-label">DRIVETRAIN</span><span class="spec-value">@(Model.Drivetrain ?? "Not Specified")</span></div>
+                        <div class="spec-item"><span class="spec-label">COLOR</span><span class="spec-value">@Model.Color</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 mb-4">
+                <div class="features-card">
+                    <div class="features-title">Included Features</div>
+                    <div class="features-grid">
+                        @if (!string.IsNullOrEmpty(Model.Features))
+                        {
+                            var featuresList = Model.Features.Split(',');
+                            foreach (var feature in featuresList)
+                            {
+                                <div class="feature-item">
+                                    <i class="fas fa-check-circle"></i> @feature.Trim()
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="feature-item">No features listed</div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="description-card">
+            <div class="description-title">Seller's Description</div>
+            <div class="description-text">
+                @(string.IsNullOrEmpty(Model.Description) ? "No description available for this vehicle." : Model.Description)
+            </div>
+        </div>
+
+        <div class="similar-card">
+            <div class="similar-title">Similar Options You Might Like</div>
+            <div class="similar-grid">
+                @{
+                    var similarCars = ((IEnumerable<DriveHub.Models.Car>)ViewBag.SimilarCars ?? new List<DriveHub.Models.Car>()).Take(3);
+                }
+                @foreach (var similar in similarCars)
+                {
+                    <div class="similar-card-item">
+                        <img src="@(string.IsNullOrEmpty(similar.ImageUrl) ? "https://placehold.co/400x250/1a1a2e/white?text=No+Image" : similar.ImageUrl)" alt="@similar.Make @similar.Model" class="similar-image">
+                        <div class="similar-body">
+                            <div class="similar-title">@similar.Make @similar.Model @similar.Year</div>
+                            <div class="similar-price">KES @string.Format("{0:N0}", similar.Price)</div>
+                            <a href="/Cars/Details/@similar.Id" class="btn-similar">View Details <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Gallery -->
+    <div id="imageModal" class="modal-gallery" onclick="closeGalleryOnBackground(event)">
+        <span class="close-modal" onclick="closeGallery()">&times;</span>
+        <div class="modal-content">
+            <div class="modal-prev" onclick="changeModalImage(-1)">&#10094;</div>
+            <img id="modalImage" class="modal-image" src="">
+            <div class="modal-next" onclick="changeModalImage(1)">&#10095;</div>
+            <div id="imageCounter" class="image-counter"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <div class="text-center">
+                <div class="footer-logo">DRIVEHUB</div>
+                <div class="footer-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+                <div class="copyright">
+                    <p>&copy; 2025 DRIVEHUB. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ALL image URLs from the server
+        const allImages = @Html.Raw(JsonConvert.SerializeObject(allImageUrls));
+        let currentImageIndex = 0;
+
+        function changeImage(src, element) {
+            document.getElementById('mainImage').src = src;
+            document.querySelectorAll('.thumbnail').forEach(thumb => {
+                thumb.classList.remove('active');
+            });
+            element.classList.add('active');
+            currentImageIndex = allImages.findIndex(img => img === src);
+        }
+
+        function openGallery() {
+            if (allImages.length === 0) return;
+            const modal = document.getElementById('imageModal');
+            currentImageIndex = allImages.findIndex(img => img === document.getElementById('mainImage').src);
+            if (currentImageIndex === -1) currentImageIndex = 0;
+            document.getElementById('modalImage').src = allImages[currentImageIndex];
+            document.getElementById('imageCounter').textContent = `${currentImageIndex + 1} / ${allImages.length}`;
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGallery() {
+            document.getElementById('imageModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeGalleryOnBackground(event) {
+            if (event.target === document.getElementById('imageModal')) {
+                closeGallery();
+            }
+        }
+
+        function changeModalImage(direction) {
+            if (allImages.length === 0) return;
+            currentImageIndex += direction;
+            if (currentImageIndex < 0) currentImageIndex = allImages.length - 1;
+            if (currentImageIndex >= allImages.length) currentImageIndex = 0;
+            document.getElementById('modalImage').src = allImages[currentImageIndex];
+            document.getElementById('imageCounter').textContent = `${currentImageIndex + 1} / ${allImages.length}`;
+        }
+
+        document.addEventListener('keydown', function(event) {
+            const modal = document.getElementById('imageModal');
+            if (modal.style.display === 'block') {
+                if (event.key === 'ArrowLeft') changeModalImage(-1);
+                else if (event.key === 'ArrowRight') changeModalImage(1);
+                else if (event.key === 'Escape') closeGallery();
+            }
+        });
+
+
+        // Update the overlay count
+document.addEventListener('DOMContentLoaded', function() {
+    const countDisplay = document.getElementById('imageCountDisplay');
+    if (countDisplay) {
+        countDisplay.textContent = allImages.length;
+    }
+});
+
+    </script>
+
+        <!-- Floating AI Chatbot -->
+        <style>
+            .chatbot-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            cursor: pointer;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 30px rgba(231, 76, 60, 0.4);
+            transition: all 0.3s;
+            animation: bounce 1.5s infinite;
+            }
+
+            .chatbot-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 40px rgba(231, 76, 60, 0.6);
+            }
+
+            .chatbot-float i {
+            font-size: 32px;
+            color: white;
+            }
+
+            @@keyframes bounce {
+            0%, 100% {
+            transform: translateY(0);
+            }
+
+            50% {
+            transform: translateY(-10px);
+            }
+            }
+
+            /* Chat Modal */
+            .chat-modal {
+            display: none;
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            z-index: 9998;
+            width: 380px;
+            max-width: 90vw;
+            background: #1a1a2e;
+            border-radius: 15px;
+            border: 1px solid #2c2c3e;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            max-height: 500px;
+            display: none;
+            flex-direction: column;
+            }
+
+            .chat-modal.active {
+            display: flex;
+            }
+
+            .chat-header {
+            background: #e74c3c;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            }
+
+            .chat-header h5 {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            }
+
+            .chat-header .close-chat {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            }
+
+            .chat-body {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 350px;
+            background: #0f0f1a;
+            }
+
+            .chat-message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            }
+
+            .chat-message.bot .message {
+            background: #1a1a2e;
+            color: #aaa;
+            padding: 10px 15px;
+            border-radius: 10px 10px 10px 0;
+            max-width: 80%;
+            border: 1px solid #2c2c3e;
+            }
+
+            .chat-message.user .message {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px 10px 0 10px;
+            max-width: 80%;
+            align-self: flex-end;
+            }
+
+            .chat-footer {
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid #2c2c3e;
+            background: #1a1a2e;
+            }
+
+            .chat-footer input {
+            flex: 1;
+            background: #0f0f1a;
+            border: 1px solid #2c2c3e;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            }
+
+            .chat-footer input:focus {
+            outline: none;
+            border-color: #e74c3c;
+            }
+
+            .chat-footer button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            }
+
+            .chat-footer button:hover {
+            background: #c0392b;
+            }
+
+            .agent-button {
+            background: transparent;
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+            transition: all 0.3s;
+            }
+
+            .agent-button:hover {
+            background: #e74c3c;
+            color: white;
+            }
+
+            .typing-indicator {
+            display: none;
+            color: #aaa;
+            font-style: italic;
+            padding: 5px 0;
+            }
+
+            .typing-indicator.active {
+            display: block;
+            }
+
+            @@media (max-width: 768px) {
+            .chat-modal {
+            width: 100%;
+            max-width: 100%;
+            bottom: 100px;
+            right: 0;
+            border-radius: 15px 15px 0 0;
+            max-height: 80vh;
+            }
+
+            .chatbot-float {
+            width: 60px;
+            height: 60px;
+            bottom: 20px;
+            right: 20px;
+            }
+
+            .chatbot-float i {
+            font-size: 26px;
+            }
+            }
+        </style>
+
+    <!-- Floating Chatbot -->
+    <div class="chatbot-float" onclick="toggleChat()">
+        <i class="fas fa-comment-dots"></i>
+    </div>
+
+    <div class="chat-modal" id="chatModal">
+        <div class="chat-header">
+            <h5><i class="fas fa-robot"></i> DRIVEHUB Assistant</h5>
+            <button class="close-chat" onclick="toggleChat()">&times;</button>
+        </div>
+        <div class="chat-body" id="chatBody">
+            <div class="chat-message bot">
+                <div class="message">
+                    👋 Hi there! I'm the DRIVEHUB Assistant.<br>
+                    How can I help you today?
+                </div>
+            </div>
+            <div class="typing-indicator" id="typingIndicator"><span>Typing...</span></div>
+        </div>
+        <div class="chat-footer">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+
+        <script>
+        
+            // Chat functionality
+
+            const chatModal = document.getElementById('chatModal');
+            const chatBody = document.getElementById('chatBody');
+            const chatInput = document.getElementById('chatInput');
+            const typingIndicator = document.getElementById('typingIndicator');
+
+            let isAgentMode = false;
+
+            function toggleChat() {
+            chatModal.classList.toggle('active');
+            if (chatModal.classList.contains('active')) {
+            chatInput.focus();
+            }
+            }
+
+            function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage('user', message);
+            chatInput.value = '';
+
+            // Show typing indicator
+            typingIndicator.classList.add('active');
+
+            // Simulate AI response
+            setTimeout(() => {
+            typingIndicator.classList.remove('active');
+            const responses = [
+            "Thanks for your interest! A sales agent will get back to you shortly.",
+            "Great question! Let me connect you with our team.",
+            "I understand. Would you like to schedule a test drive?",
+            "Let me check that for you. Please wait a moment.",
+            "That's a popular model! We have several options available.",
+            "I'll connect you with a human agent who can help better.",
+            ];
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            addMessage('bot', randomResponse);
+
+            // Add agent button after some messages
+            if (!isAgentMode && chatBody.children.length > 4) {
+            isAgentMode = true;
+            const agentDiv = document.createElement('div');
+            agentDiv.className = 'chat-message bot';
+            agentDiv.innerHTML = `
+            <div class="message">
+            Need more help? <button class="agent-button" onclick="connectToAgent()">Talk to a Human Agent →</button>
+            </div>
+            `;
+            chatBody.appendChild(agentDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+            }
+            }, 1000 + Math.random() * 1000);
+            }
+
+            function addMessage(type, text) {
+            const div = document.createElement('div');
+            div.className = `chat-message ${type}`;
+            div.innerHTML = `<div class="message">${text}</div>`;
+            chatBody.appendChild(div);
+            chatBody.scrollTop = chatBody.scrollHeight;
+            }
+
+            function connectToAgent() {
+            addMessage('bot', '✅ Connecting you to a human agent... Please wait.');
+            setTimeout(() => {
+            addMessage('bot', '👤 A sales agent is now available! Please call us at <strong>+254 700 000000</strong> or continue chatting below.');
+            addMessage('bot', 'Our agent will respond within 2 minutes.');
+            }, 1500);
+            }
+
+            // Send on Enter key
+            chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+            sendMessage();
+            }
+            });
+
+            // Close chat when clicking outside
+            document.addEventListener('click', function(event) {
+            if (chatModal.classList.contains('active')) {
+            if (!chatModal.contains(event.target) && !event.target.closest('.chatbot-float')) {
+            chatModal.classList.remove('active');
+            }
+            }
+            });
+        </script>
+</body>
+</html>

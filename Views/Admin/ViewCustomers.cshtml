@@ -1,0 +1,276 @@
+﻿@{
+    Layout = null;
+}
+@model IEnumerable<DriveHub.Models.Customer>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Customers - DRIVEHUB Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: 'Arial', sans-serif;
+                background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+                min-height: 100vh;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 260px;
+                height: 100vh;
+                background: #0f0f1a;
+                border-right: 1px solid #2c2c3e;
+                padding: 20px 0;
+                overflow-y: auto;
+                z-index: 100;
+            }
+
+            .sidebar-logo {
+                padding: 0 20px 20px 20px;
+                border-bottom: 1px solid #2c2c3e;
+                margin-bottom: 20px;
+            }
+
+                .sidebar-logo .logo-text {
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: white;
+                    letter-spacing: 2px;
+                }
+
+                .sidebar-logo .logo-tagline {
+                    font-size: 8px;
+                    color: #e74c3c;
+                    letter-spacing: 1px;
+                }
+
+            .sidebar-menu {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+
+                .sidebar-menu li {
+                    margin-bottom: 5px;
+                }
+
+                .sidebar-menu a {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 12px 20px;
+                    color: #aaa;
+                    text-decoration: none;
+                    transition: all 0.3s;
+                    border-left: 3px solid transparent;
+                }
+
+                    .sidebar-menu a:hover {
+                        background: rgba(231, 76, 60, 0.1);
+                        color: #e74c3c;
+                        border-left-color: #e74c3c;
+                    }
+
+                    .sidebar-menu a.active {
+                        background: rgba(231, 76, 60, 0.15);
+                        color: #e74c3c;
+                        border-left-color: #e74c3c;
+                    }
+
+                .sidebar-menu i {
+                    width: 24px;
+                    font-size: 18px;
+                }
+
+            .sidebar-divider {
+                height: 1px;
+                background: #2c2c3e;
+                margin: 15px 20px;
+            }
+
+            .main-content {
+                margin-left: 260px;
+                padding: 20px;
+                min-height: 100vh;
+            }
+
+            .top-bar {
+                background: #1a1a2e;
+                border-radius: 15px;
+                padding: 15px 25px;
+                margin-bottom: 25px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border: 1px solid #2c2c3e;
+            }
+
+                .top-bar h2 {
+                    color: white;
+                    margin: 0;
+                    font-size: 24px;
+                }
+
+            .btn-logout {
+                background-color: transparent;
+                border: 2px solid #e74c3c;
+                color: #e74c3c;
+                padding: 8px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+
+                .btn-logout:hover {
+                    background-color: #e74c3c;
+                    color: white;
+                }
+
+            .content-card {
+                background: #1a1a2e;
+                border-radius: 15px;
+                padding: 20px;
+                border: 1px solid #2c2c3e;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                background: #1a1a2e;
+            }
+
+            th {
+                text-align: left;
+                padding: 12px;
+                color: #e74c3c;
+                border-bottom: 2px solid #2c2c3e;
+                background: #0f0f1a;
+            }
+
+            td {
+                padding: 12px;
+                color: #aaa;
+                border-bottom: 1px solid #2c2c3e;
+                background: #1a1a2e;
+            }
+
+            tr:hover td {
+                background: rgba(231, 76, 60, 0.1);
+            }
+            @@media (max-width: 768px) {
+                .sidebar {
+                    transform: translateX(-100%);
+                    transition: transform 0.3s;
+                    z-index: 1000;
+                }
+
+                    .sidebar.open {
+                        transform: translateX(0);
+                    }
+
+                .main-content {
+                    margin-left: 0;
+                }
+
+                .menu-toggle {
+                    display: block;
+                    background: transparent;
+                    border: none;
+                    color: #e74c3c;
+                    font-size: 24px;
+                    margin-right: 15px;
+                    cursor: pointer;
+                }
+            }
+            @@media (min-width: 769px) {
+                .menu-toggle {
+                    display: none;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-text">DRIVEHUB</div>
+            <div class="logo-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="/Admin/Dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="/Admin/ManageCars"><i class="fas fa-car"></i> Manage Cars</a></li>
+            <li><a href="/Admin/AddCar"><i class="fas fa-plus-circle"></i> Add New Car</a></li>
+            <li><div class="sidebar-divider"></div></li>
+            <li><a href="/Admin/ViewCustomers" class="active"><i class="fas fa-users"></i> Customers</a></li>
+            <li><a href="/Admin/ViewSales"><i class="fas fa-chart-line"></i> Sales</a></li>
+            <li><div class="sidebar-divider"></div></li>
+            <li><a href="/"><i class="fas fa-home"></i> Back to Site</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div style="display: flex; align-items: center;">
+                <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+                <h2><i class="fas fa-users"></i> Registered Customers</h2>
+            </div>
+            <form action="/Account/Logout" method="post">
+                <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </form>
+        </div>
+
+        <div class="content-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Registered Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in Model)
+                    {
+                        <tr>
+                            <td>#@customer.Id</td>
+                            <td><strong>@customer.FirstName @customer.LastName</strong></td>
+                            <td>@customer.Email</td>
+                            <td>@customer.Phone</td>
+                            <td>@customer.RegisteredDate.ToString("MMM dd, yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function() { sidebar.classList.toggle('open'); });
+            }
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 768) {
+                    if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                        sidebar.classList.remove('open');
+                    }
+                }
+            });
+    </script>
+</body>
+</html>

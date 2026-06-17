@@ -1,0 +1,652 @@
+﻿@{
+    Layout = null;
+}
+
+@model IEnumerable<DriveHub.Models.Car>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Cars - DRIVEHUB</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #0f0f1a;
+        }
+
+        /* Thinner Navbar */
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 0.4rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            text-decoration: none;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            letter-spacing: 2px;
+        }
+
+        .logo-tagline {
+            font-size: 7px;
+            color: #e74c3c;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: white !important;
+            margin: 0 12px;
+            transition: color 0.3s;
+            font-size: 14px;
+        }
+
+        .nav-link:hover {
+            color: #e74c3c !important;
+        }
+
+        .btn-login, .btn-register {
+            padding: 6px 18px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-left: 8px;
+            font-size: 14px;
+        }
+
+        .btn-login {
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
+            background: transparent;
+        }
+
+        .btn-login:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-register {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-register:hover {
+            background: #c0392b;
+            color: white;
+        }
+
+        .btn-logout {
+            background-color: transparent;
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
+            padding: 6px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            margin-left: 8px;
+            font-size: 14px;
+        }
+
+        .btn-logout:hover {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        /* Hero Section */
+        .cars-hero {
+            position: relative;
+            height: 90vh;
+            margin-top: 56px;
+            overflow: hidden;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(15, 15, 26, 0.4), rgba(26, 26, 46, 0.5));
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            height: 100%;
+            color: white;
+        }
+
+        .hero-content h1 {
+            font-size: 56px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero-content p {
+            font-size: 20px;
+            color: #ddd;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background-color: #1a1a2e;
+            padding: 30px 40px;
+            border-radius: 0;
+            margin: -100px 0 40px 0;
+            border: none;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .filter-section .form-control,
+        .filter-section .form-select {
+            background-color: #0f0f1a;
+            border: 1px solid #2c2c3e;
+            color: white;
+            padding: 12px;
+        }
+
+        .filter-section label {
+            color: white;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .btn-filter {
+            background-color: #e74c3c;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            margin-top: 32px;
+            width: 100%;
+        }
+
+        .btn-filter:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-reset {
+            background-color: transparent;
+            color: #aaa;
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: 1px solid #2c2c3e;
+            font-weight: bold;
+            margin-top: 32px;
+            width: 100%;
+            text-align: center;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn-reset:hover {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        /* Sort & Results */
+        .sort-section {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+
+        .sort-select {
+            background-color: #1a1a2e;
+            border: 1px solid #2c2c3e;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+
+        .results-count {
+            color: #aaa;
+            margin-bottom: 20px;
+            margin-top: 20px;
+        }
+
+        .results-count span {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        /* Cars Grid */
+        .cars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .car-card {
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #2c2c3e;
+            transition: all 0.3s;
+        }
+
+        .car-card:hover {
+            transform: translateY(-5px);
+            border-color: #e74c3c;
+        }
+
+        .car-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .car-body {
+            padding: 20px;
+        }
+
+        .car-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .car-year {
+            color: #e74c3c;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .car-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 15px 0;
+        }
+
+        .car-details {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding-top: 15px;
+            border-top: 1px solid #2c2c3e;
+        }
+
+        .car-details span {
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .car-details i {
+            color: #e74c3c;
+            margin-right: 5px;
+        }
+
+        .btn-details {
+            background-color: #e74c3c;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .btn-details:hover {
+            background-color: #c0392b;
+            color: white;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px;
+            background: #1a1a2e;
+            border-radius: 12px;
+            border: 1px solid #2c2c3e;
+        }
+
+        .no-results i {
+            font-size: 64px;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .no-results h3 {
+            color: white;
+        }
+
+        .no-results p {
+            color: #aaa;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #0a0a0f;
+            color: #999;
+            padding: 50px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .footer-tagline {
+            font-size: 11px;
+            color: #e74c3c;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid #1a1a2e;
+        }
+
+        /* Mobile Toggle Button */
+        .navbar-toggler {
+            background-color: #e74c3c;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255, 255, 255, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        @@media (max-width: 768px) {
+            .hero-content h1 { font-size: 32px; }
+            .hero-content p { font-size: 16px; }
+            .btn-filter, .btn-reset { margin-top: 10px; }
+            .sort-section { justify-content: center; }
+            .filter-section { margin-top: -60px; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="/Images/logo.png" alt="DRIVEHUB" style="height: 35px;">
+                <div class="logo-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#about">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Cars">Cars</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/#contact">Contact</a></li>
+
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item"><a class="nav-link" href="/Admin/Dashboard">Admin Panel</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" href="/Customer/Dashboard">Dashboard</a></li>
+                        <li class="nav-item" style="text-align: center;">
+                            <span style="color: white;">Welcome</span>
+                            <span style="color: #e74c3c; display: block; font-weight: bold;">@User.Identity.Name.Split('@')[0]</span>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item"><a class="btn-login" href="/Account/Login">Login</a></li>
+                        <li class="nav-item"><a class="btn-register" href="/Account/Register">Register</a></li>
+                    }
+                </ul>
+
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <form method="post" action="/Account/Logout" class="d-inline">
+                        <button type="submit" class="btn-logout">Logout</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="cars-hero">
+        <video class="hero-video" autoplay loop muted playsinline>
+            <source src="/Videos/herobest.mp4" type="video/mp4">
+            <img src="/images/hero-bg.jpg" alt="DRIVEHUB">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="container">
+                <h1>Browse Our Collection</h1>
+                <p>Find your perfect car from our wide selection of quality vehicles</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="container">
+            <form method="get" asp-action="Index">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label>Car Make</label>
+                        <input type="text" name="searchMake" class="form-control" list="makesList" placeholder="Type or select make" value="@ViewBag.SearchMake" autocomplete="off">
+                        <datalist id="makesList">
+                            <option value="">All Makes</option>
+                            @if (ViewBag.Makes != null)
+                            {
+                                foreach (var make in ViewBag.Makes)
+                                {
+                                    <option value="@make">@make</option>
+                                }
+                            }
+                        </datalist>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Car Model</label>
+                        <input type="text" name="searchModel" class="form-control" list="modelsList" placeholder="Type or select model" value="@ViewBag.SearchModel" autocomplete="off">
+                        <datalist id="modelsList">
+                            <option value="">All Models</option>
+                            @if (ViewBag.Models != null)
+                            {
+                                foreach (var model in ViewBag.Models)
+                                {
+                                    <option value="@@model">@@model</option>
+                                }
+                            }
+                        </datalist>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label>Fuel Type</label>
+                        <select name="fuelType" class="form-select">
+                            <option value="">All</option>
+                            <option value="Petrol">Petrol</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Electric">Electric</option>
+                            <option value="Hybrid">Hybrid</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label>Transmission</label>
+                        <select name="transmission" class="form-select">
+                            <option value="">All</option>
+                            <option value="Automatic">Automatic</option>
+                            <option value="Manual">Manual</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn-filter">Search <i class="fas fa-search"></i></button>
+                    </div>
+
+                    <div class="col-md-2">
+                        <a href="/Cars" class="btn-reset">Reset <i class="fas fa-undo"></i></a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Sort & Results Count -->
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="results-count">
+                    <i class="fas fa-car"></i> Found <span>@Model.Count()</span> cars
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="sort-section">
+                    <form method="get" asp-action="Index" id="sortForm">
+                        <input type="hidden" name="searchMake" value="@ViewBag.SearchMake">
+                        <input type="hidden" name="searchModel" value="@ViewBag.SearchModel">
+                        <input type="hidden" name="fuelType" value="@ViewBag.SelectedFuelType">
+                        <input type="hidden" name="transmission" value="@ViewBag.SelectedTransmission">
+                        <select name="sortOrder" class="sort-select" onchange="document.getElementById('sortForm').submit()">
+                            <option value="">Sort by: Latest</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="year_desc">Year: Newest First</option>
+                            <option value="year_asc">Year: Oldest First</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cars Grid -->
+        @if (Model.Any())
+        {
+            <div class="cars-grid">
+                @foreach (var car in Model)
+                {
+                    <div class="car-card">
+                        <img src="@(string.IsNullOrEmpty(car.ImageUrl) ? "https://placehold.co/600x400/1a1a2e/white?text=No+Image" : car.ImageUrl)" alt="@car.Make @car.Model" class="car-image">
+                        <div class="car-body">
+                            <div class="car-title">@car.Make @car.Model</div>
+                            <div class="car-year">@car.Year</div>
+                            <div class="car-price">KES @string.Format("{0:N0}", car.Price)</div>
+                            <div class="car-details">
+                                <span><i class="fas fa-tachometer-alt"></i> @car.Mileage km</span>
+                                <span><i class="fas fa-gas-pump"></i> @car.FuelType</span>
+                                <span><i class="fas fa-cog"></i> @car.Transmission</span>
+                            </div>
+                            <a href="/Cars/Details/@car.Id" class="btn-details">View Details <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="no-results">
+                <i class="fas fa-car-side"></i>
+                <h3>No cars found</h3>
+                <p>Try adjusting your search filters or browse all cars.</p>
+                <a href="/Cars" class="btn-details" style="width: auto; padding: 10px 30px;">View All Cars</a>
+            </div>
+        }
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            <div class="text-center">
+                <div class="footer-logo">DRIVEHUB</div>
+                <div class="footer-tagline">FIND IT. DRIVE IT. OWN IT.</div>
+                <div class="copyright">
+                    <p>&copy; 2024 DRIVEHUB. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Slow motion video
+        const video = document.querySelector('.hero-video');
+        if (video) {
+            video.playbackRate = 0.6;
+        }
+
+        // Dynamic model filtering based on selected make
+        const makeInput = document.querySelector('input[name="searchMake"]');
+        const modelInput = document.querySelector('input[name="searchModel"]');
+        const modelsDatalist = document.getElementById('modelsList');
+
+        if (makeInput) {
+            makeInput.addEventListener('change', function() {
+                const selectedMake = this.value;
+                
+                if (selectedMake && selectedMake !== '') {
+                    fetch(`/Cars/GetModelsByMake?make=${encodeURIComponent(selectedMake)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            modelsDatalist.innerHTML = '<option value="">All Models</option>';
+                            data.forEach(model => {
+                                const option = document.createElement('option');
+                                option.value = model;
+                                modelsDatalist.appendChild(option);
+                            });
+                            if (modelInput) modelInput.value = '';
+                        })
+                        .catch(error => console.error('Error fetching models:', error));
+                }
+            });
+        }
+    </script>
+</body>
+</html>
