@@ -1,0 +1,7 @@
+# Language detection overrides 
+*.cs linguist-language=C# 
+*.cshtml linguist-language=HTML 
+*.css linguist-language=CSS 
+*.js linguist-language=JavaScript 
+*.json linguist-language=JSON 
+*.sql linguist-language=SQL 
